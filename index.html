@@ -1809,6 +1809,27 @@
     </div>
   </div>
 
+  <!-- Returned Confirmation Page / Modal -->
+  <div class="modal-backdrop" id="returnConfirmModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="returnConfirmTitle">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2 id="returnConfirmTitle">✅ Confirm Item Returned</h2>
+        <button type="button" class="icon-btn" id="closeReturnConfirmModal" aria-label="Close confirmation">✕</button>
+      </div>
+
+      <form id="returnConfirmForm">
+        <div class="modal-body" id="returnConfirmBody"></div>
+
+        <div class="modal-footer">
+          <div class="framed-box" style="width:100%; justify-content:space-between;">
+            <button type="button" class="btn btn-secondary" id="cancelReturnConfirmBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="confirmReturnBtn">✓ Yes, Mark as Returned</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastMsg"></span>
@@ -1973,6 +1994,10 @@
       const openArchiveHeaderBtn = document.getElementById("openArchiveHeaderBtn");
       const archiveModalBackdrop = document.getElementById("archiveModalBackdrop");
       const archiveModalBody = document.getElementById("archiveModalBody");
+      const returnConfirmModalBackdrop = document.getElementById("returnConfirmModalBackdrop");
+      const returnConfirmBody = document.getElementById("returnConfirmBody");
+      const returnConfirmForm = document.getElementById("returnConfirmForm");
+      let pendingReturnItemId = null;
 
       const postModalBackdrop = document.getElementById("postModalBackdrop");
       const postForm = document.getElementById("postForm");
@@ -2735,11 +2760,70 @@
         activeConnectItemId = null;
       }
 
-      function markAsReturned(itemId) {
+      function openReturnConfirmModal(itemId) {
+        const item = items.find((i) => i.id === itemId);
+        if (!item) return;
+        pendingReturnItemId = itemId;
+        const emoji = getCategoryEmoji(item.category);
+        const msgCount = (item.messages || []).length;
+
+        returnConfirmBody.innerHTML = `
+          <div class="connect-summary">
+            <div class="connect-thumb">
+              ${item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" />` : emoji}
+            </div>
+            <div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                <span class="badge ${item.type === "lost" ? "badge-lost" : "badge-found"}">
+                  ${item.type === "lost" ? "🔴 Lost" : "🟢 Found"}
+                </span>
+                <span class="badge badge-cat">${emoji} ${escapeHtml(item.category)}</span>
+              </div>
+              <h3 style="margin:0 0 4px; font-size:1.02rem;">${escapeHtml(maskContactInfo(item.name))}</h3>
+              <div style="font-size:0.83rem; color:var(--text-muted);">
+                📍 ${escapeHtml(maskContactInfo(item.where))} • 💬 ${msgCount} note${msgCount === 1 ? "" : "s"}
+              </div>
+            </div>
+          </div>
+
+          <div class="privacy-box">
+            <span aria-hidden="true">📦</span>
+            <span>Confirming will remove this item from the active board and move it to <strong>Returned History</strong>. You can reopen it anytime.</span>
+          </div>
+
+          <div class="field">
+            <label for="returnNoteInput">Handover Note (Optional)</label>
+            <input type="text" id="returnNoteInput" maxlength="120" placeholder="e.g., Returned to owner at School Front Desk" />
+          </div>
+        `;
+
+        returnConfirmModalBackdrop.classList.add("open");
+        setTimeout(() => {
+          const noteInput = document.getElementById("returnNoteInput");
+          if (noteInput) noteInput.focus();
+        }, 60);
+      }
+
+      function closeReturnConfirmModal() {
+        returnConfirmModalBackdrop.classList.remove("open");
+        pendingReturnItemId = null;
+      }
+
+      function markAsReturned(itemId, returnNote = "") {
         const item = items.find((i) => i.id === itemId);
         if (!item) return;
         item.status = "returned";
         item.returnedAt = Date.now();
+        if (returnNote) {
+          item.messages = item.messages || [];
+          item.messages.push({
+            id: "m-" + Date.now(),
+            sender: "Resolution Note",
+            role: "Returned",
+            text: returnNote,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+        }
         saveItems();
         renderListings();
         if (archiveModalBackdrop.classList.contains("open")) {
@@ -3004,7 +3088,7 @@
 
         const returnBtn = e.target.closest("[data-return-id]");
         if (returnBtn) {
-          markAsReturned(returnBtn.getAttribute("data-return-id"));
+          openReturnConfirmModal(returnBtn.getAttribute("data-return-id"));
           return;
         }
 
@@ -3080,10 +3164,23 @@
         if (e.target.id === "modalCloseConnectBtn") {
           closeConnectModal();
         } else if (e.target.id === "modalMarkReturnedBtn" && activeConnectItemId) {
-          markAsReturned(activeConnectItemId);
+          openReturnConfirmModal(activeConnectItemId);
         } else if (e.target.id === "modalReopenBtn" && activeConnectItemId) {
           reopenItem(activeConnectItemId);
         }
+      });
+
+      document.getElementById("closeReturnConfirmModal").addEventListener("click", closeReturnConfirmModal);
+      document.getElementById("cancelReturnConfirmBtn").addEventListener("click", closeReturnConfirmModal);
+
+      returnConfirmForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!pendingReturnItemId) return;
+        const noteEl = document.getElementById("returnNoteInput");
+        const noteVal = noteEl ? noteEl.value.trim() : "";
+        const targetId = pendingReturnItemId;
+        closeReturnConfirmModal();
+        markAsReturned(targetId, noteVal);
       });
 
       // Backdrop click & Escape key
@@ -3099,8 +3196,13 @@
         if (e.target === archiveModalBackdrop) closeArchiveModal();
       });
 
+      returnConfirmModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === returnConfirmModalBackdrop) closeReturnConfirmModal();
+      });
+
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+          if (returnConfirmModalBackdrop.classList.contains("open")) closeReturnConfirmModal();
           if (postModalBackdrop.classList.contains("open")) closePostModal();
           if (connectModalBackdrop.classList.contains("open")) closeConnectModal();
           if (archiveModalBackdrop.classList.contains("open")) closeArchiveModal();
