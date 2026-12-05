@@ -2278,7 +2278,6 @@
 
       function updateClearFiltersButton() {
         const hasFilters =
-          filterStatus !== "all" ||
           filterCategory !== "All" ||
           searchQuery.trim() !== "" ||
           onlyMatches ||
@@ -3025,9 +3024,8 @@
         renderListings();
       });
 
-      // Clear / Reset All Filters
+      // Clear / Reset Search, Category & Sort Filters (keeps current All / Found / Lost section)
       function clearAllFilters() {
-        filterStatus = "all";
         filterCategory = "All";
         searchQuery = "";
         sortOrder = "newest";
@@ -3039,8 +3037,8 @@
         onlyMatchesCheckbox.checked = false;
         optionsPopoutMenu.classList.remove("open");
         toggleOptionsMenuBtn.setAttribute("aria-expanded", "false");
-        setSectionTab("all");
-        showToast("Filters cleared — showing all active listings.");
+        renderListings();
+        showToast("Filters cleared!");
       }
 
       clearFiltersBtn.addEventListener("click", clearAllFilters);
