@@ -61,6 +61,7 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       line-height: 1.5;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -225,100 +226,30 @@
     .container {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 22px 20px 56px;
+      padding: 16px 20px 44px;
     }
 
-    /* Hero / Stats & Privacy Banner */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .hero-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 242, 255, 0.72) 100%);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 22px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .hero-title {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-subtitle {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 0.94rem;
-    }
-
-    .privacy-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(199, 210, 254, 0.9);
-      color: #3730a3;
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      width: fit-content;
-    }
-
-    .stats-card {
+    /* Compact Intro Notice */
+    .intro-bar {
       background: var(--surface);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow-sm);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: var(--text-muted);
     }
 
-    .stat-box {
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      text-align: center;
-      border: 1px solid var(--border);
-    }
-
-    .stat-num {
-      display: block;
-      font-size: 1.55rem;
-      font-weight: 800;
-      line-height: 1.1;
-    }
-
-    .stat-num.lost { color: var(--lost-text); }
-    .stat-num.found { color: var(--found-text); }
-    .stat-num.returned { color: var(--primary); }
-
-    .stat-label {
-      display: block;
-      margin-top: 4px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-light);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    .intro-bar strong {
+      color: var(--text);
     }
 
     /* Controls Bar */
@@ -328,12 +259,12 @@
       -webkit-backdrop-filter: var(--glass-blur);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 12px;
       box-shadow: var(--shadow-sm);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* Small Pop-Out Glass Menu */
@@ -342,10 +273,10 @@
       margin-top: 2px;
       padding: 14px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.78);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       box-shadow: 0 10px 28px rgba(15, 48, 34, 0.12);
       animation: popSlideDown 0.18s ease-out;
     }
@@ -371,7 +302,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       background: var(--surface-soft);
       border: 1px solid var(--border-strong);
@@ -384,31 +315,35 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
+    /* Three Clear Sections: All / Found / Lost */
     .tabs {
-      display: inline-flex;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       background: var(--surface-soft);
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      gap: 4px;
-      flex-wrap: wrap;
+      gap: 5px;
+      width: 100%;
     }
 
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 8px 14px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 10px 12px;
+      min-height: 44px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
       color: var(--text-muted);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 7px;
       transition: all 0.15s ease;
     }
 
@@ -417,17 +352,17 @@
     }
 
     .tab-btn.active {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--text);
       box-shadow: var(--shadow-sm);
     }
 
     .tab-count {
-      background: var(--border);
+      background: rgba(148, 163, 184, 0.22);
       color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 1px 7px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
@@ -439,18 +374,15 @@
     .search-filter-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 260px;
-      justify-content: flex-end;
+      gap: 8px;
+      width: 100%;
       flex-wrap: wrap;
     }
 
     .search-box {
       position: relative;
       flex: 1;
-      min-width: 210px;
-      max-width: 360px;
+      min-width: 180px;
     }
 
     .search-box svg {
@@ -1185,9 +1117,6 @@
     }
 
     @media (max-width: 960px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
       .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1201,19 +1130,54 @@
         grid-template-columns: 1fr;
       }
       .topbar-inner {
-        padding: 12px 14px;
+        padding: 10px 12px;
+      }
+      .brand h1 {
+        font-size: 1.05rem;
+      }
+      .brand p {
+        font-size: 0.76rem;
       }
       .container {
-        padding: 14px 14px 44px;
+        padding: 12px 12px 28px;
       }
       .header-actions {
         width: 100%;
       }
       .header-actions .btn {
         flex: 1;
+        min-height: 44px;
       }
       .search-box {
+        width: 100%;
+        flex: 1 1 100%;
         max-width: none;
+      }
+      .select-control {
+        flex: 1;
+        min-height: 44px;
+        font-size: 16px;
+      }
+      .search-input,
+      .field input,
+      .field select,
+      .field textarea {
+        min-height: 44px;
+        font-size: 16px;
+      }
+      .btn {
+        min-height: 42px;
+      }
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 8px;
+      }
+      .modal {
+        max-height: 90dvh;
+        border-radius: 22px 22px 16px 16px;
+      }
+      .footer {
+        margin: 0 12px 20px;
       }
     }
   </style>
@@ -1385,74 +1349,47 @@
   </header>
 
   <main class="container">
-    <!-- Hero + Stats -->
-    <section class="hero-grid" aria-label="Overview">
-      <div class="hero-card">
-        <div>
-          <h2 class="hero-title">Lost something? Found something? Let's reunite it!</h2>
-          <p class="hero-subtitle">Browse active school &amp; colony listings, spot auto-suggested matches, and connect safely using in-app messages.</p>
-        </div>
-        <div class="privacy-pill">
-          <span aria-hidden="true">🛡️</span>
-          <span>Privacy-first: Phone numbers &amp; emails are never shown publicly</span>
-        </div>
-      </div>
-
-      <div class="stats-card" aria-label="Board Statistics">
-        <div class="stat-box">
-          <span class="stat-num lost" id="statLost">0</span>
-          <span class="stat-label">Active Lost</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-num found" id="statFound">0</span>
-          <span class="stat-label">Active Found</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-num returned" id="statReturned">0</span>
-          <span class="stat-label">Returned</span>
-        </div>
-      </div>
+    <!-- Simple Privacy Notice -->
+    <section class="intro-bar" aria-label="Overview">
+      <span>🛡️ <strong>Safe Lost &amp; Found:</strong> Browse items below. Phone numbers &amp; emails stay private.</span>
+      <span id="returnedBannerNote" style="display:none; font-weight:700; color:var(--primary);">
+        Viewing Returned Items &nbsp;
+        <button type="button" id="backToAllBtn" class="btn btn-secondary btn-sm">← Back to All</button>
+      </span>
     </section>
 
-    <!-- Controls & Filters -->
-    <section class="controls" aria-label="Filters and Search">
-      <div class="controls-top">
-        <div class="tabs" role="tablist" aria-label="Listing Status">
-          <button class="tab-btn active" type="button" data-status="all" role="tab" aria-selected="true">
-            All Active <span class="tab-count" id="countAll">0</span>
-          </button>
-          <button class="tab-btn" type="button" data-status="lost" role="tab" aria-selected="false">
-            🔴 Lost <span class="tab-count" id="countLost">0</span>
-          </button>
-          <button class="tab-btn" type="button" data-status="found" role="tab" aria-selected="false">
-            🟢 Found <span class="tab-count" id="countFound">0</span>
-          </button>
-          <button class="tab-btn" type="button" data-status="returned" role="tab" aria-selected="false">
-            ✅ Returned <span class="tab-count" id="countReturned">0</span>
-          </button>
-        </div>
-
-        <div class="search-filter-wrap">
-          <div class="search-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.3-4.3"></path>
-            </svg>
-            <input type="search" id="searchInput" class="search-input" placeholder="Search bottle, Casio, library..." aria-label="Search listings" />
-            <button type="button" id="clearSearchBtn" class="search-clear" aria-label="Clear search">×</button>
-          </div>
-
-          <select id="categorySelect" class="select-control" aria-label="Filter by category">
-            <option value="All">All Categories</option>
-          </select>
-
-          <button type="button" id="toggleOptionsMenuBtn" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="optionsPopoutMenu">
-            🎛️ Sort &amp; Options
-          </button>
-        </div>
+    <!-- Controls: 3 Clear Sections (All / Found / Lost) + Search & Category -->
+    <section class="controls" aria-label="Sections and Filters">
+      <div class="tabs" role="tablist" aria-label="Board Sections">
+        <button class="tab-btn active" type="button" data-status="all" role="tab" aria-selected="true">
+          📋 All <span class="tab-count" id="countAll">0</span>
+        </button>
+        <button class="tab-btn" type="button" data-status="found" role="tab" aria-selected="false">
+          🟢 Found <span class="tab-count" id="countFound">0</span>
+        </button>
+        <button class="tab-btn" type="button" data-status="lost" role="tab" aria-selected="false">
+          🔴 Lost <span class="tab-count" id="countLost">0</span>
+        </button>
       </div>
 
-      <div class="category-pills" id="categoryPills" aria-label="Quick category filter"></div>
+      <div class="search-filter-wrap">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search bottle, Casio, keys..." aria-label="Search listings" />
+          <button type="button" id="clearSearchBtn" class="search-clear" aria-label="Clear search">×</button>
+        </div>
+
+        <select id="categorySelect" class="select-control" aria-label="Filter by category">
+          <option value="All">All Categories</option>
+        </select>
+
+        <button type="button" id="toggleOptionsMenuBtn" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="optionsPopoutMenu">
+          🎛️ Options
+        </button>
+      </div>
 
       <!-- Small Pop-Out Glass Menu with Submit Button -->
       <form id="optionsPopoutMenu" class="popout-menu" aria-label="Sort and View Options">
@@ -1469,7 +1406,7 @@
 
           <label class="popout-check">
             <input type="checkbox" id="onlyMatchesCheckbox" />
-            <span>Only show items with Possible Matches</span>
+            <span>Only Possible Matches</span>
           </label>
 
           <div style="display:flex; gap:8px;">
@@ -1488,8 +1425,11 @@
   </main>
 
   <footer class="footer">
-    <span>Saved locally in your browser. Use safe pickup spots like the School Reception or Colony Security Gate.</span>
-    <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-sm">Reset Sample Data</button>
+    <span>Use safe pickup spots like School Reception or Colony Security Gate.</span>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="viewReturnedBtn" class="btn btn-secondary btn-sm">✅ Returned (<span id="countReturned">0</span>)</button>
+      <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-sm">Reset Demo</button>
+    </div>
   </footer>
 
   <!-- Post Item Modal -->
@@ -1718,7 +1658,6 @@
       // DOM References
       const listingsGrid = document.getElementById("listingsGrid");
       const categorySelect = document.getElementById("categorySelect");
-      const categoryPills = document.getElementById("categoryPills");
       const postCategory = document.getElementById("postCategory");
       const searchInput = document.getElementById("searchInput");
       const clearSearchBtn = document.getElementById("clearSearchBtn");
@@ -1728,6 +1667,9 @@
       const sortOrderSelect = document.getElementById("sortOrderSelect");
       const onlyMatchesCheckbox = document.getElementById("onlyMatchesCheckbox");
       const closeOptionsMenuBtn = document.getElementById("closeOptionsMenuBtn");
+      const viewReturnedBtn = document.getElementById("viewReturnedBtn");
+      const returnedBannerNote = document.getElementById("returnedBannerNote");
+      const backToAllBtn = document.getElementById("backToAllBtn");
 
       const postModalBackdrop = document.getElementById("postModalBackdrop");
       const postForm = document.getElementById("postForm");
@@ -1875,21 +1817,17 @@
           opt2.textContent = `${cat.emoji} ${cat.name}`;
           postCategory.appendChild(opt2);
         });
-
-        renderCategoryPills();
       }
 
-      function renderCategoryPills() {
-        const allCats = [{ name: "All", emoji: "✨" }, ...CATEGORIES];
-        categoryPills.innerHTML = allCats
-          .map(
-            (cat) => `
-            <button type="button" class="cat-pill ${filterCategory === cat.name ? "active" : ""}" data-cat="${escapeHtml(cat.name)}">
-              ${cat.emoji} ${escapeHtml(cat.name)}
-            </button>
-          `
-          )
-          .join("");
+      function setSectionTab(status) {
+        filterStatus = status;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const active = b.dataset.status === status;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        returnedBannerNote.style.display = status === "returned" ? "inline-flex" : "none";
+        renderListings();
       }
 
       function updateCounts() {
@@ -1898,13 +1836,9 @@
         const returnedCount = items.filter((i) => i.status === "returned").length;
         const activeAll = activeLost + activeFound;
 
-        document.getElementById("statLost").textContent = activeLost;
-        document.getElementById("statFound").textContent = activeFound;
-        document.getElementById("statReturned").textContent = returnedCount;
-
         document.getElementById("countAll").textContent = activeAll;
-        document.getElementById("countLost").textContent = activeLost;
         document.getElementById("countFound").textContent = activeFound;
+        document.getElementById("countLost").textContent = activeLost;
         document.getElementById("countReturned").textContent = returnedCount;
       }
 
@@ -2264,37 +2198,22 @@
             item.status === "active"
               ? `
             <form id="connectForm" style="display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--border); padding-top:12px;">
-              <div class="form-grid">
-                <div class="field">
-                  <label for="msgSender">Your Name / Class or Block *</label>
-                  <input type="text" id="msgSender" required maxlength="40" placeholder="e.g., Tanvi • Class 9B" />
-                </div>
-                <div class="field">
-                  <label for="msgRole">Who are you? *</label>
-                  <select id="msgRole">
-                    ${
-                      item.type === "found"
-                        ? `<option value="Owner Claim">I am the Owner ("This is mine")</option>
-                           <option value="Finder Reply">Reply from Finder</option>`
-                        : `<option value="Finder Note">I Found This Item</option>
-                           <option value="Owner Reply">Reply from Owner</option>`
-                    }
-                  </select>
-                </div>
+              <div class="field">
+                <label for="msgSender">Your Name (No phone/email) *</label>
+                <input type="text" id="msgSender" required maxlength="40" placeholder="e.g., Tanvi • Class 9B" />
               </div>
 
               <div class="quick-chips" aria-label="Quick message ideas">
-                <button type="button" class="chip-btn" data-quick-msg="It has a unique mark/detail I can verify. Let's meet at School Reception!">Meet at School Reception</button>
-                <button type="button" class="chip-btn" data-quick-msg="I dropped it at the Colony Security Gate desk for safe pickup.">Left at Colony Gate</button>
-                <button type="button" class="chip-btn" data-quick-msg="Yes, this is mine! Can confirm the exact details inside.">Can verify details</button>
+                <button type="button" class="chip-btn" data-quick-msg="It has a unique detail I can verify. Let's meet at School Reception!">Meet at School Reception</button>
+                <button type="button" class="chip-btn" data-quick-msg="Left at the Colony Security Gate desk for safe pickup.">Left at Colony Gate</button>
               </div>
 
               <div class="field">
-                <label for="msgText">Message / Verification Clue *</label>
-                <textarea id="msgText" rows="2" required maxlength="240" placeholder="Describe a clue or suggest a safe campus/colony pickup spot (no phone/email needed)..."></textarea>
+                <label for="msgText">Message *</label>
+                <textarea id="msgText" rows="2" required maxlength="240" placeholder="Share a detail or pickup spot..."></textarea>
               </div>
 
-              <button type="submit" class="btn btn-primary" id="connectSubmitBtn">Submit Message</button>
+              <button type="submit" class="btn btn-primary" id="connectSubmitBtn">Submit</button>
             </form>
           `
               : ""
@@ -2426,17 +2345,11 @@
 
         // Ensure new item is visible immediately
         if (filterStatus === "returned" || (filterStatus !== "all" && filterStatus !== newItem.type)) {
-          filterStatus = "all";
-          document.querySelectorAll(".tab-btn").forEach((b) => {
-            const isAll = b.dataset.status === "all";
-            b.classList.toggle("active", isAll);
-            b.setAttribute("aria-selected", String(isAll));
-          });
+          setSectionTab("all");
         }
         if (filterCategory !== "All" && filterCategory !== newItem.category) {
           filterCategory = "All";
           categorySelect.value = "All";
-          renderCategoryPills();
         }
 
         renderListings();
@@ -2448,32 +2361,21 @@
         }
       });
 
-      // Filter tabs
+      // Three Section Tabs (All / Found / Lost)
       document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          filterStatus = btn.dataset.status;
-          document.querySelectorAll(".tab-btn").forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-selected", String(active));
-          });
-          renderListings();
-        });
+        btn.addEventListener("click", () => setSectionTab(btn.dataset.status));
       });
 
-      // Category select & pills
+      viewReturnedBtn.addEventListener("click", () => {
+        setSectionTab(filterStatus === "returned" ? "all" : "returned");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      backToAllBtn.addEventListener("click", () => setSectionTab("all"));
+
+      // Category select
       categorySelect.addEventListener("change", () => {
         filterCategory = categorySelect.value;
-        renderCategoryPills();
-        renderListings();
-      });
-
-      categoryPills.addEventListener("click", (e) => {
-        const pill = e.target.closest(".cat-pill");
-        if (!pill) return;
-        filterCategory = pill.dataset.cat;
-        categorySelect.value = filterCategory;
-        renderCategoryPills();
         renderListings();
       });
 
@@ -2571,7 +2473,7 @@
         if (!item) return;
 
         const sender = document.getElementById("msgSender").value.trim();
-        const role = document.getElementById("msgRole").value;
+        const role = item.type === "found" ? "Claimant" : "Finder";
         const text = document.getElementById("msgText").value.trim();
         if (!sender || !text) return;
 
@@ -2645,13 +2547,7 @@
         searchInput.value = "";
         clearSearchBtn.classList.remove("visible");
         categorySelect.value = "All";
-        document.querySelectorAll(".tab-btn").forEach((b) => {
-          const isAll = b.dataset.status === "all";
-          b.classList.toggle("active", isAll);
-          b.setAttribute("aria-selected", String(isAll));
-        });
-        renderCategoryPills();
-        renderListings();
+        setSectionTab("all");
         showToast("Sample items restored!");
       });
 
