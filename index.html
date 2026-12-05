@@ -1061,6 +1061,73 @@
       flex-shrink: 0;
     }
 
+    /* Verification & Archive Styles */
+    .verify-box {
+      background: rgba(236, 253, 245, 0.78);
+      border: 1px solid rgba(110, 231, 183, 0.85);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .verify-question {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    .verify-answer-pill {
+      display: inline-block;
+      margin-bottom: 5px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #065f46;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .archive-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .archive-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .archive-emoji {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1349,13 +1416,12 @@
   </header>
 
   <main class="container">
-    <!-- Simple Privacy Notice -->
+    <!-- Simple Privacy Notice + Returned History Drawer Trigger -->
     <section class="intro-bar" aria-label="Overview">
       <span>🛡️ <strong>Safe Lost &amp; Found:</strong> Browse items below. Phone numbers &amp; emails stay private.</span>
-      <span id="returnedBannerNote" style="display:none; font-weight:700; color:var(--primary);">
-        Viewing Returned Items &nbsp;
-        <button type="button" id="backToAllBtn" class="btn btn-secondary btn-sm">← Back to All</button>
-      </span>
+      <button type="button" id="openArchiveHeaderBtn" class="btn btn-secondary btn-sm">
+        ✅ Returned History (<span id="countReturnedTop">0</span>)
+      </button>
     </section>
 
     <!-- Controls: 3 Clear Sections (All / Found / Lost) + Search & Category -->
@@ -1427,8 +1493,8 @@
   <footer class="footer">
     <span>Use safe pickup spots like School Reception or Colony Security Gate.</span>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" id="viewReturnedBtn" class="btn btn-secondary btn-sm">✅ Returned (<span id="countReturned">0</span>)</button>
-      <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-sm">Reset Demo</button>
+      <button type="button" id="viewReturnedBtn" class="btn btn-secondary btn-sm">✅ Returned History (<span id="countReturned">0</span>)</button>
+      <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-sm">🔄 Reset Demo Data</button>
     </div>
   </footer>
 
@@ -1479,6 +1545,11 @@
               <textarea id="postDesc" rows="3" required maxlength="240" placeholder="Color, brand, stickers, or a clue. Please don't include phone numbers or emails."></textarea>
             </div>
 
+            <div class="field full">
+              <label for="postSecretQuestion">Secret Ownership Question (Optional)</label>
+              <input type="text" id="postSecretQuestion" maxlength="90" placeholder="e.g., What sticker color, lock type, or item is inside?" />
+            </div>
+
             <div class="field">
               <label for="postAlias">Your Name / Class or Block (Optional)</label>
               <input type="text" id="postAlias" maxlength="40" placeholder="e.g., Ananya • Class 8B" />
@@ -1519,6 +1590,23 @@
       <div class="modal-body" id="connectModalBody"></div>
 
       <div class="modal-footer" id="connectModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Returned Items Archive Drawer / Modal -->
+  <div class="modal-backdrop" id="archiveModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="archiveModalTitle">✅ Returned Items Archive</h2>
+        <button type="button" class="icon-btn" id="closeArchiveModal" aria-label="Close archive">✕</button>
+      </div>
+
+      <div class="modal-body" id="archiveModalBody"></div>
+
+      <div class="modal-footer">
+        <span style="font-size:0.82rem; color:var(--text-muted);">Returned items stay off the active board.</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeArchiveFooterBtn">Close</button>
+      </div>
     </div>
   </div>
 
@@ -1581,6 +1669,7 @@
           when: "Today, 12:30 PM",
           description: "Found a blue metal water bottle after lunch break. Has a small sticker near the lid.",
           alias: "Meera • Class 10C",
+          secretQuestion: "What shape or color is the sticker near the lid?",
           photo: "",
           createdAt: Date.now() - 1000 * 60 * 95,
           messages: []
@@ -1593,8 +1682,9 @@
           category: "ID Card",
           where: "Computer Lab 2, Desk 14",
           when: "Yesterday, 2:10 PM",
-          description: "Laminated student ID card for Rohan M. (Class 9B) on a blue lanyard. Kept safely with Lab Assistant.",
+          description: "Laminated student ID card for Rohan M. on a blue lanyard. Kept safely with Lab Assistant.",
           alias: "Computer Lab Staff",
+          secretQuestion: "What is the student's class & section printed on the card?",
           photo: "",
           createdAt: Date.now() - 1000 * 60 * 500,
           messages: []
@@ -1623,6 +1713,7 @@
           when: "Yesterday, 5:45 PM",
           description: "Three brass house keys on a bright red silicone keychain. Currently held at Colony Gate 1 Guard Room.",
           alias: "Mr. Sharma • Block C",
+          secretQuestion: "What shape or brand is embossed on the red tag?",
           photo: "",
           createdAt: Date.now() - 1000 * 60 * 780,
           messages: []
@@ -1668,8 +1759,9 @@
       const onlyMatchesCheckbox = document.getElementById("onlyMatchesCheckbox");
       const closeOptionsMenuBtn = document.getElementById("closeOptionsMenuBtn");
       const viewReturnedBtn = document.getElementById("viewReturnedBtn");
-      const returnedBannerNote = document.getElementById("returnedBannerNote");
-      const backToAllBtn = document.getElementById("backToAllBtn");
+      const openArchiveHeaderBtn = document.getElementById("openArchiveHeaderBtn");
+      const archiveModalBackdrop = document.getElementById("archiveModalBackdrop");
+      const archiveModalBody = document.getElementById("archiveModalBody");
 
       const postModalBackdrop = document.getElementById("postModalBackdrop");
       const postForm = document.getElementById("postForm");
@@ -1680,6 +1772,7 @@
       const postWhere = document.getElementById("postWhere");
       const postWhen = document.getElementById("postWhen");
       const postDesc = document.getElementById("postDesc");
+      const postSecretQuestion = document.getElementById("postSecretQuestion");
       const postAlias = document.getElementById("postAlias");
       const postPhoto = document.getElementById("postPhoto");
       const postPhotoPreview = document.getElementById("postPhotoPreview");
@@ -1826,7 +1919,6 @@
           b.classList.toggle("active", active);
           b.setAttribute("aria-selected", String(active));
         });
-        returnedBannerNote.style.display = status === "returned" ? "inline-flex" : "none";
         renderListings();
       }
 
@@ -1840,6 +1932,7 @@
         document.getElementById("countFound").textContent = activeFound;
         document.getElementById("countLost").textContent = activeLost;
         document.getElementById("countReturned").textContent = returnedCount;
+        document.getElementById("countReturnedTop").textContent = returnedCount;
       }
 
       function renderMatchSpotlight() {
@@ -1992,6 +2085,9 @@
                          <button type="button" class="btn btn-secondary btn-sm" data-reopen-id="${escapeHtml(item.id)}">Reopen</button>`
                       : `<button type="button" class="btn btn-primary btn-sm btn-connect" data-open-connect="${escapeHtml(item.id)}">
                           💬 ${connectLabel}${msgCount > 0 ? ` <span class="msg-count">${msgCount}</span>` : ""}
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-share-id="${escapeHtml(item.id)}" title="Copy quick share link" aria-label="Copy link">
+                          🔗
                         </button>
                         <button type="button" class="btn btn-secondary btn-sm" data-return-id="${escapeHtml(item.id)}" title="Mark this item as returned">
                           ✓ Returned
@@ -2185,6 +2281,11 @@
                         </span>
                         <span>${escapeHtml(m.time)}</span>
                       </div>
+                      ${
+                        m.verifyAnswer
+                          ? `<div class="verify-answer-pill">🔐 Verification: ${escapeHtml(maskContactInfo(m.verifyAnswer))}</div>`
+                          : ""
+                      }
                       <div>${escapeHtml(maskContactInfo(m.text))}</div>
                     </div>
                   `
@@ -2198,13 +2299,28 @@
             item.status === "active"
               ? `
             <form id="connectForm" style="display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--border); padding-top:12px;">
+              <div class="verify-box">
+                <div class="verify-question">
+                  🔐 ${
+                    item.type === "found"
+                      ? escapeHtml(item.secretQuestion || "Quick Ownership Check: Describe sticker color, lock type, or what's inside")
+                      : escapeHtml(item.secretQuestion || "Quick Finder Check: Where can the owner collect it or what detail did you spot?")
+                  }
+                </div>
+                <input type="text" id="msgVerifyAnswer" ${item.type === "found" ? "required" : ""} maxlength="90" placeholder="${
+                  item.type === "found"
+                    ? "Your verification answer (helps finder spot genuine claims) *"
+                    : "Optional detail or safe pickup location"
+                }" style="width:100%; padding:9px 11px; border-radius:9px; border:1px solid rgba(16, 185, 129, 0.45); background:rgba(255,255,255,0.9);" />
+              </div>
+
               <div class="field">
                 <label for="msgSender">Your Name (No phone/email) *</label>
                 <input type="text" id="msgSender" required maxlength="40" placeholder="e.g., Tanvi • Class 9B" />
               </div>
 
               <div class="quick-chips" aria-label="Quick message ideas">
-                <button type="button" class="chip-btn" data-quick-msg="It has a unique detail I can verify. Let's meet at School Reception!">Meet at School Reception</button>
+                <button type="button" class="chip-btn" data-quick-msg="I answered the ownership check above. Let's meet at School Reception!">Meet at School Reception</button>
                 <button type="button" class="chip-btn" data-quick-msg="Left at the Colony Security Gate desk for safe pickup.">Left at Colony Gate</button>
               </div>
 
@@ -2223,7 +2339,10 @@
         connectModalFooter.innerHTML =
           item.status === "active"
             ? `
-            <button type="button" class="btn btn-secondary btn-sm" id="modalMarkReturnedBtn">✓ Mark as Returned</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="modalMarkReturnedBtn">✓ Mark as Returned</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-share-id="${escapeHtml(item.id)}">🔗 Copy Link</button>
+            </div>
             <button type="button" class="btn btn-secondary btn-sm" id="modalCloseConnectBtn">Close</button>
           `
             : `
@@ -2247,6 +2366,90 @@
         }, 120);
       }
 
+      function copyItemLink(itemId) {
+        const item = items.find((i) => i.id === itemId);
+        const base = window.location.href.split("#")[0];
+        const shareUrl = `${base}#item-${itemId}`;
+
+        const done = () => {
+          showToast(`🔗 Link copied for "${item ? item.name : "item"}"! Ready to share.`);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(done).catch(() => fallbackCopy(shareUrl, done));
+        } else {
+          fallbackCopy(shareUrl, done);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (err) {}
+        document.body.removeChild(ta);
+        onDone();
+      }
+
+      function renderArchiveModal() {
+        const returnedItems = items
+          .filter((i) => i.status === "returned")
+          .sort((a, b) => (b.returnedAt || b.createdAt) - (a.returnedAt || a.createdAt));
+
+        if (returnedItems.length === 0) {
+          archiveModalBody.innerHTML = `
+            <div style="text-align:center; padding: 28px 12px; color: var(--text-muted);">
+              <div style="font-size:2.2rem; margin-bottom:6px;">✅</div>
+              <strong>No returned items yet</strong>
+              <p style="margin:6px 0 0; font-size:0.86rem;">When someone clicks <strong>✓ Returned</strong> on a listing, it leaves the active board and appears here for transparency.</p>
+            </div>
+          `;
+          return;
+        }
+
+        archiveModalBody.innerHTML = `
+          <div class="archive-list">
+            ${returnedItems
+              .map((item) => {
+                const emoji = getCategoryEmoji(item.category);
+                const msgCount = (item.messages || []).length;
+                return `
+                  <div class="archive-item">
+                    <div class="archive-item-info">
+                      <div class="archive-emoji">${emoji}</div>
+                      <div style="min-width:0;">
+                        <div style="font-weight:700; font-size:0.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                          ${escapeHtml(maskContactInfo(item.name))}
+                        </div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">
+                          ${item.type === "found" ? "🟢 Found" : "🔴 Lost"} • 📍 ${escapeHtml(maskContactInfo(item.where))} • 💬 ${msgCount}
+                        </div>
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                      <button type="button" class="btn btn-secondary btn-sm" data-open-connect="${escapeHtml(item.id)}">Notes</button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-reopen-id="${escapeHtml(item.id)}">Reopen</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        `;
+      }
+
+      function openArchiveModal() {
+        renderArchiveModal();
+        archiveModalBackdrop.classList.add("open");
+      }
+
+      function closeArchiveModal() {
+        archiveModalBackdrop.classList.remove("open");
+      }
+
       function closeConnectModal() {
         connectModalBackdrop.classList.remove("open");
         activeConnectItemId = null;
@@ -2259,10 +2462,13 @@
         item.returnedAt = Date.now();
         saveItems();
         renderListings();
+        if (archiveModalBackdrop.classList.contains("open")) {
+          renderArchiveModal();
+        }
         if (activeConnectItemId === itemId) {
           closeConnectModal();
         }
-        showToast(`"${item.name}" marked as returned and moved off the active board!`, itemId);
+        showToast(`✅ "${item.name}" marked as returned and moved to archive!`, itemId);
       }
 
       function reopenItem(itemId) {
@@ -2272,6 +2478,9 @@
         delete item.returnedAt;
         saveItems();
         renderListings();
+        if (archiveModalBackdrop.classList.contains("open")) {
+          renderArchiveModal();
+        }
         if (activeConnectItemId === itemId) {
           openConnectModal(itemId);
         }
@@ -2333,6 +2542,7 @@
           where: postWhere.value.trim(),
           when: postWhen.value.trim(),
           description: postDesc.value.trim(),
+          secretQuestion: postSecretQuestion.value.trim(),
           alias: postAlias.value.trim() || "Community Member",
           photo: uploadedPhotoDataUrl,
           createdAt: Date.now(),
@@ -2366,12 +2576,10 @@
         btn.addEventListener("click", () => setSectionTab(btn.dataset.status));
       });
 
-      viewReturnedBtn.addEventListener("click", () => {
-        setSectionTab(filterStatus === "returned" ? "all" : "returned");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      backToAllBtn.addEventListener("click", () => setSectionTab("all"));
+      viewReturnedBtn.addEventListener("click", openArchiveModal);
+      openArchiveHeaderBtn.addEventListener("click", openArchiveModal);
+      document.getElementById("closeArchiveModal").addEventListener("click", closeArchiveModal);
+      document.getElementById("closeArchiveFooterBtn").addEventListener("click", closeArchiveModal);
 
       // Category select
       categorySelect.addEventListener("change", () => {
@@ -2428,7 +2636,14 @@
       document.addEventListener("click", (e) => {
         const connectBtn = e.target.closest("[data-open-connect]");
         if (connectBtn) {
+          closeArchiveModal();
           openConnectModal(connectBtn.getAttribute("data-open-connect"));
+          return;
+        }
+
+        const shareBtn = e.target.closest("[data-share-id]");
+        if (shareBtn) {
+          copyItemLink(shareBtn.getAttribute("data-share-id"));
           return;
         }
 
@@ -2474,6 +2689,8 @@
 
         const sender = document.getElementById("msgSender").value.trim();
         const role = item.type === "found" ? "Claimant" : "Finder";
+        const verifyAnswerEl = document.getElementById("msgVerifyAnswer");
+        const verifyAnswer = verifyAnswerEl ? verifyAnswerEl.value.trim() : "";
         const text = document.getElementById("msgText").value.trim();
         if (!sender || !text) return;
 
@@ -2485,6 +2702,7 @@
           id: "m-" + Date.now(),
           sender,
           role,
+          verifyAnswer,
           text,
           time: timeStr
         });
@@ -2492,7 +2710,7 @@
         saveItems();
         renderListings();
         openConnectModal(item.id);
-        showToast("Safe message sent! Visible inside this item's thread.");
+        showToast("✅ Claim & verification sent! Added to item thread.");
       });
 
       connectModalFooter.addEventListener("click", (e) => {
@@ -2514,10 +2732,15 @@
         if (e.target === connectModalBackdrop) closeConnectModal();
       });
 
+      archiveModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === archiveModalBackdrop) closeArchiveModal();
+      });
+
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           if (postModalBackdrop.classList.contains("open")) closePostModal();
           if (connectModalBackdrop.classList.contains("open")) closeConnectModal();
+          if (archiveModalBackdrop.classList.contains("open")) closeArchiveModal();
           if (optionsPopoutMenu.classList.contains("open")) {
             optionsPopoutMenu.classList.remove("open");
             toggleOptionsMenuBtn.setAttribute("aria-expanded", "false");
@@ -2551,10 +2774,22 @@
         showToast("Sample items restored!");
       });
 
+      function openItemFromHash() {
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#item-")) {
+          const targetId = hash.slice("#item-".length);
+          const found = items.find((i) => i.id === targetId);
+          if (found) openConnectModal(found.id);
+        }
+      }
+
+      window.addEventListener("hashchange", openItemFromHash);
+
       // Init
       populateCategories();
       loadItems();
       renderListings();
+      openItemFromHash();
     })();
   </script>
 </body>
