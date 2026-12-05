@@ -1,2 +1,2296 @@
-"HI NYPO, THIS IS THE CODE FOR THE FINALS"
-"Visual Studio Code is a source-code editor made by Microsoft for Windows, Linux and macOS. It includes support for debugging, embedded Git control, syntax highlighting, intelligent code completion, snippets, and code refactoring."
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindBack — School &amp; Colony Lost &amp; Found Board</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+
+      --lost-bg: #fff1f2;
+      --lost-text: #be123c;
+      --lost-border: #fecdd3;
+
+      --found-bg: #ecfdf5;
+      --found-text: #047857;
+      --found-border: #a7f3d0;
+
+      --returned-bg: #f1f5f9;
+      --returned-text: #475569;
+      --returned-border: #cbd5e1;
+
+      --match-bg: #fffbeb;
+      --match-text: #b45309;
+      --match-border: #fde68a;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.16);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-light);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-soft-lost {
+      background: var(--lost-bg);
+      color: var(--lost-text);
+      border-color: var(--lost-border);
+    }
+
+    .btn-soft-lost:hover {
+      background: #ffe4e6;
+    }
+
+    .btn-soft-found {
+      background: var(--found-bg);
+      color: var(--found-text);
+      border-color: var(--found-border);
+    }
+
+    .btn-soft-found:hover {
+      background: #d1fae5;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 20px 56px;
+    }
+
+    /* Hero / Stats & Privacy Banner */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hero-title {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .stats-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-box {
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-num.lost { color: var(--lost-text); }
+    .stat-num.found { color: var(--found-text); }
+    .stat-num.returned { color: var(--primary); }
+
+    .stat-label {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Controls Bar */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-count {
+      background: var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .search-filter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 260px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 360px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 34px 9px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #e2e8f0;
+      color: var(--text-muted);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      display: none;
+      place-items: center;
+      padding: 0;
+    }
+
+    .search-clear.visible {
+      display: grid;
+    }
+
+    .select-control {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .select-control:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .category-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .cat-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Smart Match Banner */
+    .match-spotlight {
+      background: var(--match-bg);
+      border: 1px solid var(--match-border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: #92400e;
+    }
+
+    .match-spotlight strong {
+      color: #78350f;
+    }
+
+    /* Listings Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card.is-returned {
+      opacity: 0.85;
+      background: #fafafa;
+    }
+
+    .card-media {
+      position: relative;
+      height: 158px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-light);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .card-placeholder .emoji {
+      font-size: 2.3rem;
+      line-height: 1;
+    }
+
+    .badge-row-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      pointer-events: auto;
+    }
+
+    .badge-lost {
+      background: var(--lost-bg);
+      color: var(--lost-text);
+      border-color: var(--lost-border);
+    }
+
+    .badge-found {
+      background: var(--found-bg);
+      color: var(--found-text);
+      border-color: var(--found-border);
+    }
+
+    .badge-returned {
+      background: var(--returned-bg);
+      color: var(--returned-text);
+      border-color: var(--returned-border);
+    }
+
+    .badge-cat {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .match-chip {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: var(--match-bg);
+      color: var(--match-text);
+      border: 1px solid var(--match-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .match-chip:hover {
+      background: #fef3c7;
+    }
+
+    .card-body {
+      padding: 15px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-poster {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-actions {
+      padding: 12px 16px 15px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-actions .btn-connect {
+      flex: 1;
+    }
+
+    .msg-count {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 46px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state .emoji {
+      font-size: 2.6rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: popIn 0.16s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .type-option {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .type-option.active-lost {
+      border-color: #f43f5e;
+      background: var(--lost-bg);
+      color: var(--lost-text);
+    }
+
+    .type-option.active-found {
+      border-color: #10b981;
+      background: var(--found-bg);
+      color: var(--found-text);
+    }
+
+    .photo-drop {
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .photo-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .photo-preview.visible {
+      display: block;
+    }
+
+    .live-match-alert {
+      background: var(--match-bg);
+      border: 1px solid var(--match-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #92400e;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .live-match-alert.visible {
+      display: flex;
+    }
+
+    .live-match-link {
+      background: #fff;
+      border: 1px solid var(--match-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .privacy-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* Connect Modal Item Summary & Thread */
+    .connect-summary {
+      display: flex;
+      gap: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .connect-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #fff;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+    }
+
+    .connect-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+    }
+
+    .thread-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .msg-bubble {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      color: var(--text-light);
+    }
+
+    .msg-sender {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .msg-role-tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      margin-left: 6px;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      display: flex;
+      animation: popIn 0.16s ease-out;
+    }
+
+    .toast-undo {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--text-light);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-inner {
+        padding: 12px 14px;
+      }
+      .container {
+        padding: 14px 14px 44px;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1;
+      }
+      .search-box {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+            <path d="M11 8v6M8 11h6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>FindBack Board</h1>
+          <p>School &amp; Colony Lost &amp; Found</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-soft-lost" id="quickPostLostBtn" type="button">+ Report Lost</button>
+        <button class="btn btn-primary" id="quickPostFoundBtn" type="button">+ Report Found</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero + Stats -->
+    <section class="hero-grid" aria-label="Overview">
+      <div class="hero-card">
+        <div>
+          <h2 class="hero-title">Lost something? Found something? Let's reunite it!</h2>
+          <p class="hero-subtitle">Browse active school &amp; colony listings, spot auto-suggested matches, and connect safely using in-app messages.</p>
+        </div>
+        <div class="privacy-pill">
+          <span aria-hidden="true">🛡️</span>
+          <span>Privacy-first: Phone numbers &amp; emails are never shown publicly</span>
+        </div>
+      </div>
+
+      <div class="stats-card" aria-label="Board Statistics">
+        <div class="stat-box">
+          <span class="stat-num lost" id="statLost">0</span>
+          <span class="stat-label">Active Lost</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num found" id="statFound">0</span>
+          <span class="stat-label">Active Found</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num returned" id="statReturned">0</span>
+          <span class="stat-label">Returned</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls & Filters -->
+    <section class="controls" aria-label="Filters and Search">
+      <div class="controls-top">
+        <div class="tabs" role="tablist" aria-label="Listing Status">
+          <button class="tab-btn active" type="button" data-status="all" role="tab" aria-selected="true">
+            All Active <span class="tab-count" id="countAll">0</span>
+          </button>
+          <button class="tab-btn" type="button" data-status="lost" role="tab" aria-selected="false">
+            🔴 Lost <span class="tab-count" id="countLost">0</span>
+          </button>
+          <button class="tab-btn" type="button" data-status="found" role="tab" aria-selected="false">
+            🟢 Found <span class="tab-count" id="countFound">0</span>
+          </button>
+          <button class="tab-btn" type="button" data-status="returned" role="tab" aria-selected="false">
+            ✅ Returned <span class="tab-count" id="countReturned">0</span>
+          </button>
+        </div>
+
+        <div class="search-filter-wrap">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input type="search" id="searchInput" class="search-input" placeholder="Search bottle, Casio, library..." aria-label="Search listings" />
+            <button type="button" id="clearSearchBtn" class="search-clear" aria-label="Clear search">×</button>
+          </div>
+
+          <select id="categorySelect" class="select-control" aria-label="Filter by category">
+            <option value="All">All Categories</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="category-pills" id="categoryPills" aria-label="Quick category filter"></div>
+    </section>
+
+    <!-- Auto-Suggest Match Spotlight -->
+    <div id="matchSpotlight" class="match-spotlight" style="display: none;"></div>
+
+    <!-- Listings Grid -->
+    <section id="listingsGrid" class="grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <span>Saved locally in your browser. Use safe pickup spots like the School Reception or Colony Security Gate.</span>
+    <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-sm">Reset Sample Data</button>
+  </footer>
+
+  <!-- Post Item Modal -->
+  <div class="modal-backdrop" id="postModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="postModalTitle">Post a Lost or Found Item</h2>
+        <button type="button" class="icon-btn" id="closePostModal" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="postForm">
+        <div class="modal-body">
+          <div class="field">
+            <label>What are you reporting?</label>
+            <div class="type-toggle">
+              <button type="button" class="type-option active-lost" id="typeLostBtn" data-type="lost">🔴 I Lost Something</button>
+              <button type="button" class="type-option" id="typeFoundBtn" data-type="found">🟢 I Found Something</button>
+            </div>
+            <input type="hidden" id="postType" value="lost" />
+          </div>
+
+          <div class="live-match-alert" id="liveMatchAlert"></div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="postName">Item Name *</label>
+              <input type="text" id="postName" required maxlength="70" placeholder="e.g., Blue Milton Water Bottle" />
+            </div>
+
+            <div class="field">
+              <label for="postCategory">Category *</label>
+              <select id="postCategory" required></select>
+            </div>
+
+            <div class="field">
+              <label for="postWhere">Where (Location) *</label>
+              <input type="text" id="postWhere" required maxlength="70" placeholder="e.g., Library 2nd Floor / Gate 2" />
+            </div>
+
+            <div class="field">
+              <label for="postWhen">When (Date / Time) *</label>
+              <input type="text" id="postWhen" required maxlength="50" placeholder="e.g., Today, 1:15 PM" />
+            </div>
+
+            <div class="field full">
+              <label for="postDesc">Short Description *</label>
+              <textarea id="postDesc" rows="3" required maxlength="240" placeholder="Color, brand, stickers, or a clue. Please don't include phone numbers or emails."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="postAlias">Your Name / Class or Block (Optional)</label>
+              <input type="text" id="postAlias" maxlength="40" placeholder="e.g., Ananya • Class 8B" />
+            </div>
+
+            <div class="field">
+              <label for="postPhoto">Photo (Optional)</label>
+              <div class="photo-drop">
+                <input type="file" id="postPhoto" accept="image/*" style="max-width: 200px; font-size: 0.82rem; padding: 4px; border: none; background: transparent;" />
+                <img id="postPhotoPreview" class="photo-preview" alt="Uploaded item preview" />
+                <button type="button" id="removePhotoBtn" class="btn btn-secondary btn-sm" style="display: none;">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="privacy-box">
+            <span aria-hidden="true">🔒</span>
+            <span><strong>Safe Connect:</strong> Do not enter phone numbers or email addresses. Finders and owners message safely inside the app!</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelPostBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitPostBtn">Post to Board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Connect / In-App Message Modal -->
+  <div class="modal-backdrop" id="connectModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="connectModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="connectModalTitle">Connect Safely</h2>
+        <button type="button" class="icon-btn" id="closeConnectModal" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal-body" id="connectModalBody"></div>
+
+      <div class="modal-footer" id="connectModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" class="toast-undo" id="toastUndoBtn" style="display: none;">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "nypo_lost_found_v1";
+
+      const CATEGORIES = [
+        { name: "Water Bottle", emoji: "🧴" },
+        { name: "ID Card", emoji: "🪪" },
+        { name: "Calculator", emoji: "🧮" },
+        { name: "Keys", emoji: "🔑" },
+        { name: "Books / Bag", emoji: "🎒" },
+        { name: "Electronics", emoji: "🎧" },
+        { name: "Other", emoji: "📦" }
+      ];
+
+      const STOP_WORDS = new Set([
+        "the", "and", "for", "with", "near", "from", "this", "that", "have",
+        "has", "was", "left", "found", "lost", "small", "large", "item", "only",
+        "around", "school", "colony", "after", "break", "floor", "room"
+      ]);
+
+      const SEED_ITEMS = [
+        {
+          id: "seed-1",
+          type: "lost",
+          status: "active",
+          name: "Blue Milton Steel Water Bottle",
+          category: "Water Bottle",
+          where: "Basketball Court Bleachers",
+          when: "Today, 10:45 AM",
+          description: "1-litre navy blue insulated bottle with a small white star sticker near the cap.",
+          alias: "Kabir • Class 9A",
+          photo: "",
+          createdAt: Date.now() - 1000 * 60 * 190,
+          messages: [
+            {
+              id: "m-1",
+              sender: "Kabir • Class 9A",
+              role: "Owner",
+              text: "Left it right after PT period. Happy to check at the Reception Desk!",
+              time: "11:05 AM"
+            }
+          ]
+        },
+        {
+          id: "seed-2",
+          type: "found",
+          status: "active",
+          name: "Blue Stainless Water Bottle",
+          category: "Water Bottle",
+          where: "Main Canteen Steps",
+          when: "Today, 12:30 PM",
+          description: "Found a blue metal water bottle after lunch break. Has a small sticker near the lid.",
+          alias: "Meera • Class 10C",
+          photo: "",
+          createdAt: Date.now() - 1000 * 60 * 95,
+          messages: []
+        },
+        {
+          id: "seed-3",
+          type: "found",
+          status: "active",
+          name: "Student ID Card (Rohan M.)",
+          category: "ID Card",
+          where: "Computer Lab 2, Desk 14",
+          when: "Yesterday, 2:10 PM",
+          description: "Laminated student ID card for Rohan M. (Class 9B) on a blue lanyard. Kept safely with Lab Assistant.",
+          alias: "Computer Lab Staff",
+          photo: "",
+          createdAt: Date.now() - 1000 * 60 * 500,
+          messages: []
+        },
+        {
+          id: "seed-4",
+          type: "lost",
+          status: "active",
+          name: "Casio fx-991EX Scientific Calculator",
+          category: "Calculator",
+          where: "Room 204 (Maths Wing)",
+          when: "Today, 9:20 AM",
+          description: "Black Casio scientific calculator with sliding cover. Has initials 'A.S.' faintly on the back.",
+          alias: "Aarav • Class 10B",
+          photo: "",
+          createdAt: Date.now() - 1000 * 60 * 260,
+          messages: []
+        },
+        {
+          id: "seed-5",
+          type: "found",
+          status: "active",
+          name: "Bunch of 3 Brass Keys (Red Tag)",
+          category: "Keys",
+          where: "Colony Park Gate Bench",
+          when: "Yesterday, 5:45 PM",
+          description: "Three brass house keys on a bright red silicone keychain. Currently held at Colony Gate 1 Guard Room.",
+          alias: "Mr. Sharma • Block C",
+          photo: "",
+          createdAt: Date.now() - 1000 * 60 * 780,
+          messages: []
+        },
+        {
+          id: "seed-6",
+          type: "lost",
+          status: "active",
+          name: "Black Boat Wireless Earbuds Case",
+          category: "Electronics",
+          where: "School Bus Route 4 (Back Row)",
+          when: "Today, 8:05 AM",
+          description: "Matte black charging case with only the left earbud inside. Dropped near the rear window seat.",
+          alias: "Diya • Class 8C",
+          photo: "",
+          createdAt: Date.now() - 1000 * 60 * 320,
+          messages: []
+        }
+      ];
+
+      // App State
+      let items = [];
+      let filterStatus = "all"; // 'all' | 'lost' | 'found' | 'returned'
+      let filterCategory = "All";
+      let searchQuery = "";
+      let activeConnectItemId = null;
+      let uploadedPhotoDataUrl = "";
+      let lastReturnedUndoId = null;
+      let toastTimer = null;
+
+      // DOM References
+      const listingsGrid = document.getElementById("listingsGrid");
+      const categorySelect = document.getElementById("categorySelect");
+      const categoryPills = document.getElementById("categoryPills");
+      const postCategory = document.getElementById("postCategory");
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const matchSpotlight = document.getElementById("matchSpotlight");
+
+      const postModalBackdrop = document.getElementById("postModalBackdrop");
+      const postForm = document.getElementById("postForm");
+      const postTypeInput = document.getElementById("postType");
+      const typeLostBtn = document.getElementById("typeLostBtn");
+      const typeFoundBtn = document.getElementById("typeFoundBtn");
+      const postName = document.getElementById("postName");
+      const postWhere = document.getElementById("postWhere");
+      const postWhen = document.getElementById("postWhen");
+      const postDesc = document.getElementById("postDesc");
+      const postAlias = document.getElementById("postAlias");
+      const postPhoto = document.getElementById("postPhoto");
+      const postPhotoPreview = document.getElementById("postPhotoPreview");
+      const removePhotoBtn = document.getElementById("removePhotoBtn");
+      const liveMatchAlert = document.getElementById("liveMatchAlert");
+
+      const connectModalBackdrop = document.getElementById("connectModalBackdrop");
+      const connectModalTitle = document.getElementById("connectModalTitle");
+      const connectModalBody = document.getElementById("connectModalBody");
+      const connectModalFooter = document.getElementById("connectModalFooter");
+
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMsg");
+      const toastUndoBtn = document.getElementById("toastUndoBtn");
+
+      // Helpers
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function maskContactInfo(str) {
+        // Extra safety: prevent accidental public display of emails or phone numbers while keeping dates intact
+        return String(str || "")
+          .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[email hidden]")
+          .replace(/(?:\+?\d[\d\s()-]{8,}\d)/g, (match) => {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(match) || /^\d{2}-\d{2}-\d{4}$/.test(match)) {
+              return match;
+            }
+            const digits = match.replace(/\D/g, "");
+            return digits.length >= 9 ? "[phone hidden]" : match;
+          });
+      }
+
+      function getCategoryEmoji(cat) {
+        const found = CATEGORIES.find((c) => c.name === cat);
+        return found ? found.emoji : "📦";
+      }
+
+      function tokenize(text) {
+        return String(text || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+      }
+
+      function findMatchesFor(targetItem, candidateItems) {
+        if (!targetItem || targetItem.status === "returned") return [];
+        const oppositeType = targetItem.type === "lost" ? "found" : "lost";
+        const targetWords = new Set(tokenize(targetItem.name + " " + targetItem.description));
+
+        const scored = [];
+        for (const other of candidateItems) {
+          if (other.id === targetItem.id) continue;
+          if (other.status !== "active" || other.type !== oppositeType) continue;
+
+          let score = 0;
+          if (other.category === targetItem.category) score += 2;
+
+          const otherWords = new Set(tokenize(other.name + " " + other.description));
+          let overlap = 0;
+          for (const w of targetWords) {
+            if (otherWords.has(w)) overlap += 1;
+          }
+          score += overlap * 2;
+
+          // Require either keyword overlap or strong same-category signal with at least 1 shared word,
+          // or same specific category like Calculator / ID Card / Keys when few items exist
+          const specificCat = ["Water Bottle", "Calculator", "ID Card", "Keys", "Electronics"].includes(targetItem.category);
+          if (overlap >= 1 || (other.category === targetItem.category && specificCat)) {
+            scored.push({ item: other, score, overlap });
+          }
+        }
+
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, 3).map((s) => s.item);
+      }
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            items = JSON.parse(JSON.stringify(SEED_ITEMS));
+            saveItems();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            items = parsed;
+          } else if (Array.isArray(parsed) && parsed.length === 0) {
+            items = [];
+          } else {
+            items = JSON.parse(JSON.stringify(SEED_ITEMS));
+            saveItems();
+          }
+        } catch (err) {
+          items = JSON.parse(JSON.stringify(SEED_ITEMS));
+        }
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (err) {
+          showToast("Storage is almost full — try a smaller photo.");
+        }
+      }
+
+      function showToast(message, undoId = null) {
+        clearTimeout(toastTimer);
+        toastMsg.textContent = message;
+        lastReturnedUndoId = undoId;
+        toastUndoBtn.style.display = undoId ? "inline-block" : "none";
+        toast.classList.add("show");
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+          lastReturnedUndoId = null;
+        }, 4500);
+      }
+
+      function populateCategories() {
+        CATEGORIES.forEach((cat) => {
+          const opt1 = document.createElement("option");
+          opt1.value = cat.name;
+          opt1.textContent = `${cat.emoji} ${cat.name}`;
+          categorySelect.appendChild(opt1);
+
+          const opt2 = document.createElement("option");
+          opt2.value = cat.name;
+          opt2.textContent = `${cat.emoji} ${cat.name}`;
+          postCategory.appendChild(opt2);
+        });
+
+        renderCategoryPills();
+      }
+
+      function renderCategoryPills() {
+        const allCats = [{ name: "All", emoji: "✨" }, ...CATEGORIES];
+        categoryPills.innerHTML = allCats
+          .map(
+            (cat) => `
+            <button type="button" class="cat-pill ${filterCategory === cat.name ? "active" : ""}" data-cat="${escapeHtml(cat.name)}">
+              ${cat.emoji} ${escapeHtml(cat.name)}
+            </button>
+          `
+          )
+          .join("");
+      }
+
+      function updateCounts() {
+        const activeLost = items.filter((i) => i.status === "active" && i.type === "lost").length;
+        const activeFound = items.filter((i) => i.status === "active" && i.type === "found").length;
+        const returnedCount = items.filter((i) => i.status === "returned").length;
+        const activeAll = activeLost + activeFound;
+
+        document.getElementById("statLost").textContent = activeLost;
+        document.getElementById("statFound").textContent = activeFound;
+        document.getElementById("statReturned").textContent = returnedCount;
+
+        document.getElementById("countAll").textContent = activeAll;
+        document.getElementById("countLost").textContent = activeLost;
+        document.getElementById("countFound").textContent = activeFound;
+        document.getElementById("countReturned").textContent = returnedCount;
+      }
+
+      function renderMatchSpotlight() {
+        const activeLost = items.filter((i) => i.status === "active" && i.type === "lost");
+        let bestPair = null;
+
+        for (const lostItem of activeLost) {
+          const matches = findMatchesFor(lostItem, items);
+          if (matches.length > 0) {
+            bestPair = { lost: lostItem, found: matches[0] };
+            break;
+          }
+        }
+
+        if (!bestPair || filterStatus === "returned") {
+          matchSpotlight.style.display = "none";
+          return;
+        }
+
+        matchSpotlight.style.display = "flex";
+        matchSpotlight.innerHTML = `
+          <div>
+            ✨ <strong>Possible Match Spotted:</strong>
+            Lost <strong>"${escapeHtml(bestPair.lost.name)}"</strong> looks similar to Found <strong>"${escapeHtml(bestPair.found.name)}"</strong>!
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-open-connect="${escapeHtml(bestPair.found.id)}">
+            Inspect Match &amp; Connect
+          </button>
+        `;
+      }
+
+      function getFilteredItems() {
+        const q = searchQuery.trim().toLowerCase();
+        return items
+          .filter((item) => {
+            if (filterStatus === "returned") {
+              if (item.status !== "returned") return false;
+            } else {
+              if (item.status !== "active") return false;
+              if (filterStatus !== "all" && item.type !== filterStatus) return false;
+            }
+
+            if (filterCategory !== "All" && item.category !== filterCategory) {
+              return false;
+            }
+
+            if (q) {
+              const hay = `${item.name} ${item.category} ${item.where} ${item.when} ${item.description} ${item.alias || ""}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+
+            return true;
+          })
+          .sort((a, b) => b.createdAt - a.createdAt);
+      }
+
+      function renderListings() {
+        updateCounts();
+        renderMatchSpotlight();
+
+        const filtered = getFilteredItems();
+
+        if (filtered.length === 0) {
+          const isReturnedTab = filterStatus === "returned";
+          listingsGrid.innerHTML = `
+            <div class="empty-state">
+              <span class="emoji">${isReturnedTab ? "✅" : "🔎"}</span>
+              <h3>${isReturnedTab ? "No returned items yet" : "No matching listings found"}</h3>
+              <p>${
+                isReturnedTab
+                  ? "When a lost or found item is marked as returned, it will appear here."
+                  : "Try clearing your search or filters, or post a new lost/found item."
+              }</p>
+            </div>
+          `;
+          return;
+        }
+
+        listingsGrid.innerHTML = filtered
+          .map((item) => {
+            const isReturned = item.status === "returned";
+            const matches = isReturned ? [] : findMatchesFor(item, items);
+            const msgCount = (item.messages || []).length;
+            const emoji = getCategoryEmoji(item.category);
+
+            const statusBadge = isReturned
+              ? `<span class="badge badge-returned">✅ Returned</span>`
+              : item.type === "lost"
+              ? `<span class="badge badge-lost">🔴 Lost</span>`
+              : `<span class="badge badge-found">🟢 Found</span>`;
+
+            const connectLabel =
+              item.type === "found"
+                ? `This is mine`
+                : `I found this`;
+
+            return `
+              <article class="card ${isReturned ? "is-returned" : ""}">
+                <div class="card-media">
+                  ${
+                    item.photo
+                      ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" />`
+                      : `<div class="card-placeholder"><span class="emoji">${emoji}</span><span>${escapeHtml(item.category)}</span></div>`
+                  }
+                  <div class="badge-row-top">
+                    ${statusBadge}
+                    <span class="badge badge-cat">${emoji} ${escapeHtml(item.category)}</span>
+                  </div>
+                  ${
+                    matches.length > 0
+                      ? `<button type="button" class="match-chip" data-open-connect="${escapeHtml(item.id)}" title="View suggested match">
+                          ✨ ${matches.length} Possible Match${matches.length > 1 ? "es" : ""}
+                        </button>`
+                      : ""
+                  }
+                </div>
+
+                <div class="card-body">
+                  <h3 class="card-title">${escapeHtml(maskContactInfo(item.name))}</h3>
+                  <div class="card-meta">
+                    <div class="meta-line">📍 <span>${escapeHtml(maskContactInfo(item.where))}</span></div>
+                    <div class="meta-line">🕒 <span>${escapeHtml(maskContactInfo(item.when))}</span></div>
+                  </div>
+                  <p class="card-desc">${escapeHtml(maskContactInfo(item.description))}</p>
+                  <div class="card-poster">
+                    <span>Posted by ${escapeHtml(maskContactInfo(item.alias || "Community Member"))}</span>
+                    <span>${msgCount > 0 ? `💬 ${msgCount} msg${msgCount > 1 ? "s" : ""}` : "🔒 Private connect"}</span>
+                  </div>
+                </div>
+
+                <div class="card-actions">
+                  ${
+                    isReturned
+                      ? `<button type="button" class="btn btn-secondary btn-sm btn-connect" data-open-connect="${escapeHtml(item.id)}">View Notes${msgCount ? ` (${msgCount})` : ""}</button>
+                         <button type="button" class="btn btn-secondary btn-sm" data-reopen-id="${escapeHtml(item.id)}">Reopen</button>`
+                      : `<button type="button" class="btn btn-primary btn-sm btn-connect" data-open-connect="${escapeHtml(item.id)}">
+                          💬 ${connectLabel}${msgCount > 0 ? ` <span class="msg-count">${msgCount}</span>` : ""}
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-return-id="${escapeHtml(item.id)}" title="Mark this item as returned">
+                          ✓ Returned
+                        </button>`
+                  }
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // Post Modal Logic
+      function setPostType(type) {
+        postTypeInput.value = type;
+        typeLostBtn.classList.toggle("active-lost", type === "lost");
+        typeFoundBtn.classList.toggle("active-found", type === "found");
+        updateLivePostMatchHint();
+      }
+
+      function openPostModal(defaultType = "lost") {
+        postForm.reset();
+        uploadedPhotoDataUrl = "";
+        postPhotoPreview.src = "";
+        postPhotoPreview.classList.remove("visible");
+        removePhotoBtn.style.display = "none";
+        postWhen.value = "Today";
+        setPostType(defaultType);
+        postModalBackdrop.classList.add("open");
+        setTimeout(() => postName.focus(), 50);
+      }
+
+      function closePostModal() {
+        postModalBackdrop.classList.remove("open");
+      }
+
+      function updateLivePostMatchHint() {
+        const nameVal = postName.value.trim();
+        if (nameVal.length < 3) {
+          liveMatchAlert.classList.remove("visible");
+          liveMatchAlert.innerHTML = "";
+          return;
+        }
+        const draft = {
+          id: "__draft__",
+          type: postTypeInput.value,
+          status: "active",
+          name: nameVal,
+          category: postCategory.value,
+          description: postDesc.value
+        };
+        const matches = findMatchesFor(draft, items);
+        if (matches.length === 0) {
+          liveMatchAlert.classList.remove("visible");
+          liveMatchAlert.innerHTML = "";
+          return;
+        }
+        liveMatchAlert.classList.add("visible");
+        liveMatchAlert.innerHTML = `
+          <div>✨ <strong>Possible match already on the board!</strong> Check before posting:</div>
+          ${matches
+            .map(
+              (m) => `
+            <div class="live-match-link">
+              <span>${m.type === "found" ? "🟢 Found" : "🔴 Lost"}: ${escapeHtml(m.name)} (${escapeHtml(m.where)})</span>
+              <button type="button" class="btn btn-secondary btn-sm" data-jump-connect="${escapeHtml(m.id)}">View</button>
+            </div>
+          `
+            )
+            .join("")}
+        `;
+      }
+
+      function compressImageFile(file, maxSize = 600) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSize || h > maxSize) {
+                if (w > h) {
+                  h = Math.round((h * maxSize) / w);
+                  w = maxSize;
+                } else {
+                  w = Math.round((w * maxSize) / h);
+                  h = maxSize;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", 0.75));
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Connect Modal Logic
+      function openConnectModal(itemId) {
+        const item = items.find((i) => i.id === itemId);
+        if (!item) return;
+        activeConnectItemId = itemId;
+
+        const emoji = getCategoryEmoji(item.category);
+        const matches = item.status === "active" ? findMatchesFor(item, items) : [];
+        const messages = item.messages || [];
+
+        connectModalTitle.textContent =
+          item.status === "returned"
+            ? "Returned Item Details"
+            : item.type === "found"
+            ? "Claim Item — \"This is mine\""
+            : "Report Found — Connect with Owner";
+
+        connectModalBody.innerHTML = `
+          <div class="connect-summary">
+            <div class="connect-thumb">
+              ${item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" />` : emoji}
+            </div>
+            <div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                <span class="badge ${item.status === "returned" ? "badge-returned" : item.type === "lost" ? "badge-lost" : "badge-found"}">
+                  ${item.status === "returned" ? "✅ Returned" : item.type === "lost" ? "🔴 Lost" : "🟢 Found"}
+                </span>
+                <span class="badge badge-cat">${emoji} ${escapeHtml(item.category)}</span>
+              </div>
+              <h3 style="margin:0 0 4px; font-size:1.05rem;">${escapeHtml(maskContactInfo(item.name))}</h3>
+              <div style="font-size:0.84rem; color:var(--text-muted);">
+                📍 ${escapeHtml(maskContactInfo(item.where))} &nbsp;•&nbsp; 🕒 ${escapeHtml(maskContactInfo(item.when))}
+              </div>
+              <p style="margin:6px 0 0; font-size:0.86rem; color:var(--text-muted);">${escapeHtml(maskContactInfo(item.description))}</p>
+            </div>
+          </div>
+
+          ${
+            matches.length > 0
+              ? `
+            <div class="live-match-alert visible">
+              <div>✨ <strong>Suggested Matching ${item.type === "lost" ? "Found" : "Lost"} Item${matches.length > 1 ? "s" : ""}:</strong></div>
+              ${matches
+                .map(
+                  (m) => `
+                <div class="live-match-link">
+                  <span>${escapeHtml(m.name)} — ${escapeHtml(m.where)}</span>
+                  <button type="button" class="btn btn-secondary btn-sm" data-switch-connect="${escapeHtml(m.id)}">Open</button>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          `
+              : ""
+          }
+
+          <div class="privacy-box">
+            <span aria-hidden="true">🛡️</span>
+            <span><strong>No public phone numbers or emails.</strong> Send a message below to confirm a hidden detail or agree on a safe handover spot (e.g. School Reception or Colony Security Gate).</span>
+          </div>
+
+          <div>
+            <strong style="font-size:0.88rem; display:block; margin-bottom:6px;">In-App Messages (${messages.length})</strong>
+            <div class="thread-box" id="threadBox">
+              ${
+                messages.length === 0
+                  ? `<div class="msg-bubble" style="color:var(--text-light); text-align:center;">No messages yet. Start the conversation below!</div>`
+                  : messages
+                      .map(
+                        (m) => `
+                    <div class="msg-bubble">
+                      <div class="msg-header">
+                        <span>
+                          <span class="msg-sender">${escapeHtml(maskContactInfo(m.sender))}</span>
+                          <span class="msg-role-tag">${escapeHtml(m.role)}</span>
+                        </span>
+                        <span>${escapeHtml(m.time)}</span>
+                      </div>
+                      <div>${escapeHtml(maskContactInfo(m.text))}</div>
+                    </div>
+                  `
+                      )
+                      .join("")
+              }
+            </div>
+          </div>
+
+          ${
+            item.status === "active"
+              ? `
+            <form id="connectForm" style="display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--border); padding-top:12px;">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="msgSender">Your Name / Class or Block *</label>
+                  <input type="text" id="msgSender" required maxlength="40" placeholder="e.g., Tanvi • Class 9B" />
+                </div>
+                <div class="field">
+                  <label for="msgRole">Who are you? *</label>
+                  <select id="msgRole">
+                    ${
+                      item.type === "found"
+                        ? `<option value="Owner Claim">I am the Owner ("This is mine")</option>
+                           <option value="Finder Reply">Reply from Finder</option>`
+                        : `<option value="Finder Note">I Found This Item</option>
+                           <option value="Owner Reply">Reply from Owner</option>`
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <div class="quick-chips" aria-label="Quick message ideas">
+                <button type="button" class="chip-btn" data-quick-msg="It has a unique mark/detail I can verify. Let's meet at School Reception!">Meet at School Reception</button>
+                <button type="button" class="chip-btn" data-quick-msg="I dropped it at the Colony Security Gate desk for safe pickup.">Left at Colony Gate</button>
+                <button type="button" class="chip-btn" data-quick-msg="Yes, this is mine! Can confirm the exact details inside.">Can verify details</button>
+              </div>
+
+              <div class="field">
+                <label for="msgText">Message / Verification Clue *</label>
+                <textarea id="msgText" rows="2" required maxlength="240" placeholder="Describe a clue or suggest a safe campus/colony pickup spot (no phone/email needed)..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Send In-App Message</button>
+            </form>
+          `
+              : ""
+          }
+        `;
+
+        connectModalFooter.innerHTML =
+          item.status === "active"
+            ? `
+            <button type="button" class="btn btn-secondary btn-sm" id="modalMarkReturnedBtn">✓ Mark as Returned</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="modalCloseConnectBtn">Close</button>
+          `
+            : `
+            <button type="button" class="btn btn-secondary btn-sm" id="modalReopenBtn">Reopen Listing</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="modalCloseConnectBtn">Close</button>
+          `;
+
+        connectModalBackdrop.classList.add("open");
+
+        const threadBox = document.getElementById("threadBox");
+        if (threadBox) threadBox.scrollTop = threadBox.scrollHeight;
+      }
+
+      function closeConnectModal() {
+        connectModalBackdrop.classList.remove("open");
+        activeConnectItemId = null;
+      }
+
+      function markAsReturned(itemId) {
+        const item = items.find((i) => i.id === itemId);
+        if (!item) return;
+        item.status = "returned";
+        item.returnedAt = Date.now();
+        saveItems();
+        renderListings();
+        if (activeConnectItemId === itemId) {
+          closeConnectModal();
+        }
+        showToast(`"${item.name}" marked as returned and moved off the active board!`, itemId);
+      }
+
+      function reopenItem(itemId) {
+        const item = items.find((i) => i.id === itemId);
+        if (!item) return;
+        item.status = "active";
+        delete item.returnedAt;
+        saveItems();
+        renderListings();
+        if (activeConnectItemId === itemId) {
+          openConnectModal(itemId);
+        }
+        showToast(`"${item.name}" restored to the active board.`);
+      }
+
+      // Event Listeners
+      document.getElementById("quickPostLostBtn").addEventListener("click", () => openPostModal("lost"));
+      document.getElementById("quickPostFoundBtn").addEventListener("click", () => openPostModal("found"));
+      document.getElementById("closePostModal").addEventListener("click", closePostModal);
+      document.getElementById("cancelPostBtn").addEventListener("click", closePostModal);
+
+      typeLostBtn.addEventListener("click", () => setPostType("lost"));
+      typeFoundBtn.addEventListener("click", () => setPostType("found"));
+
+      [postName, postCategory, postDesc].forEach((el) => {
+        el.addEventListener("input", updateLivePostMatchHint);
+        el.addEventListener("change", updateLivePostMatchHint);
+      });
+
+      liveMatchAlert.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-jump-connect]");
+        if (!btn) return;
+        const targetId = btn.getAttribute("data-jump-connect");
+        closePostModal();
+        openConnectModal(targetId);
+      });
+
+      postPhoto.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          uploadedPhotoDataUrl = await compressImageFile(file);
+          postPhotoPreview.src = uploadedPhotoDataUrl;
+          postPhotoPreview.classList.add("visible");
+          removePhotoBtn.style.display = "inline-flex";
+        } catch (err) {
+          showToast("Could not read image file. Please try another photo.");
+        }
+      });
+
+      removePhotoBtn.addEventListener("click", () => {
+        uploadedPhotoDataUrl = "";
+        postPhoto.value = "";
+        postPhotoPreview.src = "";
+        postPhotoPreview.classList.remove("visible");
+        removePhotoBtn.style.display = "none";
+      });
+
+      postForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newItem = {
+          id: "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          type: postTypeInput.value,
+          status: "active",
+          name: postName.value.trim(),
+          category: postCategory.value,
+          where: postWhere.value.trim(),
+          when: postWhen.value.trim(),
+          description: postDesc.value.trim(),
+          alias: postAlias.value.trim() || "Community Member",
+          photo: uploadedPhotoDataUrl,
+          createdAt: Date.now(),
+          messages: []
+        };
+
+        items.unshift(newItem);
+        saveItems();
+        closePostModal();
+
+        // Ensure new item is visible immediately
+        if (filterStatus === "returned" || (filterStatus !== "all" && filterStatus !== newItem.type)) {
+          filterStatus = "all";
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const isAll = b.dataset.status === "all";
+            b.classList.toggle("active", isAll);
+            b.setAttribute("aria-selected", String(isAll));
+          });
+        }
+        if (filterCategory !== "All" && filterCategory !== newItem.category) {
+          filterCategory = "All";
+          categorySelect.value = "All";
+          renderCategoryPills();
+        }
+
+        renderListings();
+        const matches = findMatchesFor(newItem, items);
+        if (matches.length > 0) {
+          showToast(`Posted! ✨ Found ${matches.length} possible match on the board.`);
+        } else {
+          showToast(`"${newItem.name}" posted to the board!`);
+        }
+      });
+
+      // Filter tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterStatus = btn.dataset.status;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          renderListings();
+        });
+      });
+
+      // Category select & pills
+      categorySelect.addEventListener("change", () => {
+        filterCategory = categorySelect.value;
+        renderCategoryPills();
+        renderListings();
+      });
+
+      categoryPills.addEventListener("click", (e) => {
+        const pill = e.target.closest(".cat-pill");
+        if (!pill) return;
+        filterCategory = pill.dataset.cat;
+        categorySelect.value = filterCategory;
+        renderCategoryPills();
+        renderListings();
+      });
+
+      // Search
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle("visible", searchQuery.length > 0);
+        renderListings();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        searchQuery = "";
+        clearSearchBtn.classList.remove("visible");
+        renderListings();
+        searchInput.focus();
+      });
+
+      // Card & Spotlight delegation
+      document.addEventListener("click", (e) => {
+        const connectBtn = e.target.closest("[data-open-connect]");
+        if (connectBtn) {
+          openConnectModal(connectBtn.getAttribute("data-open-connect"));
+          return;
+        }
+
+        const returnBtn = e.target.closest("[data-return-id]");
+        if (returnBtn) {
+          markAsReturned(returnBtn.getAttribute("data-return-id"));
+          return;
+        }
+
+        const reopenBtn = e.target.closest("[data-reopen-id]");
+        if (reopenBtn) {
+          reopenItem(reopenBtn.getAttribute("data-reopen-id"));
+          return;
+        }
+      });
+
+      // Connect Modal interactions
+      document.getElementById("closeConnectModal").addEventListener("click", closeConnectModal);
+
+      connectModalBody.addEventListener("click", (e) => {
+        const switchBtn = e.target.closest("[data-switch-connect]");
+        if (switchBtn) {
+          openConnectModal(switchBtn.getAttribute("data-switch-connect"));
+          return;
+        }
+
+        const chipBtn = e.target.closest("[data-quick-msg]");
+        if (chipBtn) {
+          const msgText = document.getElementById("msgText");
+          if (msgText) {
+            msgText.value = chipBtn.getAttribute("data-quick-msg");
+            msgText.focus();
+          }
+        }
+      });
+
+      connectModalBody.addEventListener("submit", (e) => {
+        if (e.target.id !== "connectForm") return;
+        e.preventDefault();
+        const item = items.find((i) => i.id === activeConnectItemId);
+        if (!item) return;
+
+        const sender = document.getElementById("msgSender").value.trim();
+        const role = document.getElementById("msgRole").value;
+        const text = document.getElementById("msgText").value.trim();
+        if (!sender || !text) return;
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        item.messages = item.messages || [];
+        item.messages.push({
+          id: "m-" + Date.now(),
+          sender,
+          role,
+          text,
+          time: timeStr
+        });
+
+        saveItems();
+        renderListings();
+        openConnectModal(item.id);
+        showToast("Safe message sent! Visible inside this item's thread.");
+      });
+
+      connectModalFooter.addEventListener("click", (e) => {
+        if (e.target.id === "modalCloseConnectBtn") {
+          closeConnectModal();
+        } else if (e.target.id === "modalMarkReturnedBtn" && activeConnectItemId) {
+          markAsReturned(activeConnectItemId);
+        } else if (e.target.id === "modalReopenBtn" && activeConnectItemId) {
+          reopenItem(activeConnectItemId);
+        }
+      });
+
+      // Backdrop click & Escape key
+      postModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === postModalBackdrop) closePostModal();
+      });
+
+      connectModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === connectModalBackdrop) closeConnectModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (postModalBackdrop.classList.contains("open")) closePostModal();
+          if (connectModalBackdrop.classList.contains("open")) closeConnectModal();
+        }
+      });
+
+      // Undo Toast
+      toastUndoBtn.addEventListener("click", () => {
+        if (lastReturnedUndoId) {
+          reopenItem(lastReturnedUndoId);
+        }
+      });
+
+      // Reset Demo Data
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        if (!confirm("Restore the 6 sample Lost & Found items?")) return;
+        items = JSON.parse(JSON.stringify(SEED_ITEMS));
+        saveItems();
+        filterStatus = "all";
+        filterCategory = "All";
+        searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.remove("visible");
+        categorySelect.value = "All";
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const isAll = b.dataset.status === "all";
+          b.classList.toggle("active", isAll);
+          b.setAttribute("aria-selected", String(isAll));
+        });
+        renderCategoryPills();
+        renderListings();
+        showToast("Sample items restored!");
+      });
+
+      // Init
+      populateCategories();
+      loadItems();
+      renderListings();
+    })();
+  </script>
+</body>
+</html>
