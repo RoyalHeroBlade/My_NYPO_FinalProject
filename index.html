@@ -1736,7 +1736,9 @@
                 <option value="Colony Main Gate / Security">Colony Main Gate / Security</option>
                 <option value="Sports / PT Office">Sports / PT Office</option>
                 <option value="Canteen Counter">Canteen Counter</option>
+                <option value="__other__">Other (Write location...)</option>
               </select>
+              <input type="text" id="postHandoverCustom" maxlength="70" placeholder="Enter safe public spot (e.g., Gate 3 Desk)" style="display: none; margin-top: 6px;" />
             </div>
 
             <div class="field">
@@ -1983,6 +1985,7 @@
       const postDesc = document.getElementById("postDesc");
       const postSecretQuestion = document.getElementById("postSecretQuestion");
       const postHandoverSpot = document.getElementById("postHandoverSpot");
+      const postHandoverCustom = document.getElementById("postHandoverCustom");
       const postUrgent = document.getElementById("postUrgent");
       const postAlias = document.getElementById("postAlias");
       const postPhoto = document.getElementById("postPhoto");
@@ -2336,7 +2339,7 @@
                     <div class="meta-line">🗓️ <span>${escapeHtml(maskContactInfo(item.when))}</span></div>
                     ${
                       item.handoverSpot
-                        ? `<div class="meta-line">🤝 <span>Safe handover: <strong>${escapeHtml(item.handoverSpot)}</strong></span></div>`
+                        ? `<div class="meta-line">🤝 <span>Safe handover: <strong>${escapeHtml(maskContactInfo(item.handoverSpot))}</strong></span></div>`
                         : ""
                     }
                   </div>
@@ -2390,6 +2393,8 @@
         postPhotoPreview.src = "";
         postPhotoPreview.classList.remove("visible");
         removePhotoBtn.style.display = "none";
+        postHandoverCustom.style.display = "none";
+        postHandoverCustom.required = false;
         postWhen.value = "Today";
         setPostType(defaultType);
         postModalBackdrop.classList.add("open");
@@ -2507,7 +2512,7 @@
               </div>
               ${
                 item.handoverSpot
-                  ? `<div style="font-size:0.83rem; color:#065f46; font-weight:600; margin-top:3px;">🤝 Suggested Safe Handover: ${escapeHtml(item.handoverSpot)}</div>`
+                  ? `<div style="font-size:0.83rem; color:#065f46; font-weight:600; margin-top:3px;">🤝 Suggested Safe Handover: ${escapeHtml(maskContactInfo(item.handoverSpot))}</div>`
                   : ""
               }
               <p style="margin:6px 0 0; font-size:0.86rem; color:var(--text-muted);">${escapeHtml(maskContactInfo(item.description))}</p>
@@ -2806,12 +2811,25 @@
         removePhotoBtn.style.display = "none";
       });
 
+      postHandoverSpot.addEventListener("change", () => {
+        const isOther = postHandoverSpot.value === "__other__";
+        postHandoverCustom.style.display = isOther ? "block" : "none";
+        postHandoverCustom.required = isOther;
+        if (isOther) {
+          postHandoverCustom.focus();
+        } else {
+          postHandoverCustom.value = "";
+        }
+      });
+
       postForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const nameVal = postName.value.trim();
         const whereVal = postWhere.value.trim();
         const whenVal = postWhen.value.trim();
         const descVal = postDesc.value.trim();
+        const isOtherSpot = postHandoverSpot.value === "__other__";
+        const handoverVal = isOtherSpot ? postHandoverCustom.value.trim() : postHandoverSpot.value;
 
         if (!nameVal || !whereVal || !whenVal || !descVal) {
           showToast("Please fill in all required fields (spaces alone are not allowed).");
@@ -2819,6 +2837,12 @@
           else if (!whereVal) postWhere.focus();
           else if (!whenVal) postWhen.focus();
           else postDesc.focus();
+          return;
+        }
+
+        if (isOtherSpot && !handoverVal) {
+          showToast("Please write a custom safe handover location.");
+          postHandoverCustom.focus();
           return;
         }
 
@@ -2832,7 +2856,7 @@
           when: whenVal,
           description: descVal,
           secretQuestion: postSecretQuestion.value.trim(),
-          handoverSpot: postHandoverSpot.value,
+          handoverSpot: handoverVal,
           urgent: postUrgent.checked,
           alias: postAlias.value.trim() || "Community Member",
           photo: uploadedPhotoDataUrl,
