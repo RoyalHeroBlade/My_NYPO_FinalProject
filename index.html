@@ -691,6 +691,8 @@
       font-size: 1.04rem;
       font-weight: 700;
       line-height: 1.3;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .card-meta {
@@ -699,6 +701,8 @@
       gap: 4px;
       font-size: 0.84rem;
       color: var(--text-muted);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .meta-line {
@@ -715,6 +719,8 @@
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .card-poster {
@@ -1047,6 +1053,8 @@
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.88rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .msg-bubble::before {
@@ -2696,15 +2704,29 @@
 
       postForm.addEventListener("submit", (e) => {
         e.preventDefault();
+        const nameVal = postName.value.trim();
+        const whereVal = postWhere.value.trim();
+        const whenVal = postWhen.value.trim();
+        const descVal = postDesc.value.trim();
+
+        if (!nameVal || !whereVal || !whenVal || !descVal) {
+          showToast("Please fill in all required fields (spaces alone are not allowed).");
+          if (!nameVal) postName.focus();
+          else if (!whereVal) postWhere.focus();
+          else if (!whenVal) postWhen.focus();
+          else postDesc.focus();
+          return;
+        }
+
         const newItem = {
           id: "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
           type: postTypeInput.value,
           status: "active",
-          name: postName.value.trim(),
+          name: nameVal,
           category: postCategory.value,
-          where: postWhere.value.trim(),
-          when: postWhen.value.trim(),
-          description: postDesc.value.trim(),
+          where: whereVal,
+          when: whenVal,
+          description: descVal,
           secretQuestion: postSecretQuestion.value.trim(),
           handoverSpot: postHandoverSpot.value,
           urgent: postUrgent.checked,
@@ -2897,7 +2919,15 @@
         const verifyAnswerEl = document.getElementById("msgVerifyAnswer");
         const verifyAnswer = verifyAnswerEl ? verifyAnswerEl.value.trim() : "";
         const text = document.getElementById("msgText").value.trim();
-        if (!sender || !text) return;
+        if (item.type === "found" && !verifyAnswer) {
+          showToast("Please answer the quick ownership check first.");
+          if (verifyAnswerEl) verifyAnswerEl.focus();
+          return;
+        }
+        if (!sender || !text) {
+          showToast("Please enter your name and a message.");
+          return;
+        }
 
         const now = new Date();
         const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
