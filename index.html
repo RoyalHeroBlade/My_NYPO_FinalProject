@@ -530,6 +530,49 @@
       background: rgba(248, 250, 252, 0.72);
     }
 
+    .card.is-urgent {
+      border: 1.5px solid rgba(245, 158, 11, 0.85);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.16);
+    }
+
+    .status-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(241, 245, 249, 0.9);
+      color: var(--text-muted);
+      border: 1px solid rgba(203, 213, 225, 0.8);
+    }
+
+    .mini-tag-urgent {
+      background: rgba(254, 243, 199, 0.95);
+      color: #b45309;
+      border-color: rgba(251, 191, 36, 0.9);
+    }
+
+    .mini-tag-claim {
+      background: rgba(238, 242, 255, 0.95);
+      color: #4338ca;
+      border-color: rgba(165, 180, 252, 0.9);
+    }
+
+    .btn-clear-active {
+      background: rgba(238, 242, 255, 0.95);
+      border-color: rgba(129, 140, 248, 0.85);
+      color: #3730a3;
+    }
+
     .card-media {
       position: relative;
       height: 158px;
@@ -989,18 +1032,34 @@
     .thread-box {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 220px;
+      gap: 10px;
+      max-height: 230px;
       overflow-y: auto;
-      padding: 2px;
+      padding: 4px 4px 4px 16px;
+      border-left: 2px solid rgba(99, 102, 241, 0.35);
+      margin-left: 6px;
     }
 
     .msg-bubble {
+      position: relative;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.88rem;
+    }
+
+    .msg-bubble::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
     }
 
     .msg-header {
@@ -1452,6 +1511,10 @@
           <option value="All">All Categories</option>
         </select>
 
+        <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm" title="Reset search, section, and category filters">
+          ↺ Clear Filters
+        </button>
+
         <button type="button" id="toggleOptionsMenuBtn" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="optionsPopoutMenu">
           🎛️ Options
         </button>
@@ -1464,6 +1527,7 @@
             <label for="sortOrderSelect">Sort Listings By</label>
             <select id="sortOrderSelect" class="select-control">
               <option value="newest">🕒 Newest First</option>
+              <option value="urgent">⚡ Urgent Items First</option>
               <option value="oldest">📅 Oldest First</option>
               <option value="matches">✨ Possible Matches First</option>
               <option value="messages">💬 Most Active Chats</option>
@@ -1494,6 +1558,7 @@
     <span>Use safe pickup spots like School Reception or Colony Security Gate.</span>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button type="button" id="viewReturnedBtn" class="btn btn-secondary btn-sm">✅ Returned History (<span id="countReturned">0</span>)</button>
+      <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">💾 Backup JSON</button>
       <button type="button" id="resetDemoBtn" class="btn btn-secondary btn-sm">🔄 Reset Demo Data</button>
     </div>
   </footer>
@@ -1548,6 +1613,26 @@
             <div class="field full">
               <label for="postSecretQuestion">Secret Ownership Question (Optional)</label>
               <input type="text" id="postSecretQuestion" maxlength="90" placeholder="e.g., What sticker color, lock type, or item is inside?" />
+            </div>
+
+            <div class="field">
+              <label for="postHandoverSpot">Safe Handover Spot (Optional)</label>
+              <select id="postHandoverSpot">
+                <option value="">Decide in chat</option>
+                <option value="School Front Desk / Reception">School Front Desk / Reception</option>
+                <option value="Library Counter">Library Counter</option>
+                <option value="Colony Main Gate / Security">Colony Main Gate / Security</option>
+                <option value="Sports / PT Office">Sports / PT Office</option>
+                <option value="Canteen Counter">Canteen Counter</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Priority Flag</label>
+              <label class="popout-check" style="margin:0;">
+                <input type="checkbox" id="postUrgent" />
+                <span>⚡ Important / Urgent (ID, Keys, Pass)</span>
+              </label>
             </div>
 
             <div class="field">
@@ -1618,7 +1703,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "nypo_lost_found_v1";
+      const STORAGE_KEY = "nypo_lost_found_v2";
 
       const CATEGORIES = [
         { name: "Water Bottle", emoji: "🧴" },
@@ -1647,6 +1732,8 @@
           when: "Today, 10:45 AM",
           description: "1-litre navy blue insulated bottle with a small white star sticker near the cap.",
           alias: "Kabir • Class 9A",
+          handoverSpot: "School Front Desk / Reception",
+          urgent: false,
           photo: "",
           createdAt: Date.now() - 1000 * 60 * 190,
           messages: [
@@ -1669,7 +1756,9 @@
           when: "Today, 12:30 PM",
           description: "Found a blue metal water bottle after lunch break. Has a small sticker near the lid.",
           alias: "Meera • Class 10C",
+          handoverSpot: "School Front Desk / Reception",
           secretQuestion: "What shape or color is the sticker near the lid?",
+          urgent: false,
           photo: "",
           createdAt: Date.now() - 1000 * 60 * 95,
           messages: []
@@ -1684,7 +1773,9 @@
           when: "Yesterday, 2:10 PM",
           description: "Laminated student ID card for Rohan M. on a blue lanyard. Kept safely with Lab Assistant.",
           alias: "Computer Lab Staff",
+          handoverSpot: "Library Counter",
           secretQuestion: "What is the student's class & section printed on the card?",
+          urgent: true,
           photo: "",
           createdAt: Date.now() - 1000 * 60 * 500,
           messages: []
@@ -1699,6 +1790,8 @@
           when: "Today, 9:20 AM",
           description: "Black Casio scientific calculator with sliding cover. Has initials 'A.S.' faintly on the back.",
           alias: "Aarav • Class 10B",
+          handoverSpot: "School Front Desk / Reception",
+          urgent: false,
           photo: "",
           createdAt: Date.now() - 1000 * 60 * 260,
           messages: []
@@ -1713,7 +1806,9 @@
           when: "Yesterday, 5:45 PM",
           description: "Three brass house keys on a bright red silicone keychain. Currently held at Colony Gate 1 Guard Room.",
           alias: "Mr. Sharma • Block C",
+          handoverSpot: "Colony Main Gate / Security",
           secretQuestion: "What shape or brand is embossed on the red tag?",
+          urgent: true,
           photo: "",
           createdAt: Date.now() - 1000 * 60 * 780,
           messages: []
@@ -1752,6 +1847,7 @@
       const postCategory = document.getElementById("postCategory");
       const searchInput = document.getElementById("searchInput");
       const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const clearFiltersBtn = document.getElementById("clearFiltersBtn");
       const matchSpotlight = document.getElementById("matchSpotlight");
       const toggleOptionsMenuBtn = document.getElementById("toggleOptionsMenuBtn");
       const optionsPopoutMenu = document.getElementById("optionsPopoutMenu");
@@ -1759,6 +1855,7 @@
       const onlyMatchesCheckbox = document.getElementById("onlyMatchesCheckbox");
       const closeOptionsMenuBtn = document.getElementById("closeOptionsMenuBtn");
       const viewReturnedBtn = document.getElementById("viewReturnedBtn");
+      const exportJsonBtn = document.getElementById("exportJsonBtn");
       const openArchiveHeaderBtn = document.getElementById("openArchiveHeaderBtn");
       const archiveModalBackdrop = document.getElementById("archiveModalBackdrop");
       const archiveModalBody = document.getElementById("archiveModalBody");
@@ -1773,6 +1870,8 @@
       const postWhen = document.getElementById("postWhen");
       const postDesc = document.getElementById("postDesc");
       const postSecretQuestion = document.getElementById("postSecretQuestion");
+      const postHandoverSpot = document.getElementById("postHandoverSpot");
+      const postUrgent = document.getElementById("postUrgent");
       const postAlias = document.getElementById("postAlias");
       const postPhoto = document.getElementById("postPhoto");
       const postPhotoPreview = document.getElementById("postPhotoPreview");
@@ -1824,10 +1923,22 @@
           .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
       }
 
+      function getAgeLabel(item) {
+        const diffMs = Math.max(0, Date.now() - (item.createdAt || Date.now()));
+        const mins = Math.floor(diffMs / 60000);
+        if (mins < 45) return "Just now";
+        const hours = Math.floor(mins / 60);
+        if (hours < 16) return "Posted today";
+        if (hours < 40) return "Posted yesterday";
+        const days = Math.floor(hours / 24);
+        return `${days}d ago`;
+      }
+
       function findMatchesFor(targetItem, candidateItems) {
         if (!targetItem || targetItem.status === "returned") return [];
         const oppositeType = targetItem.type === "lost" ? "found" : "lost";
         const targetWords = new Set(tokenize(targetItem.name + " " + targetItem.description));
+        const targetLocWords = new Set(tokenize(targetItem.where || ""));
 
         const scored = [];
         for (const other of candidateItems) {
@@ -1835,25 +1946,46 @@
           if (other.status !== "active" || other.type !== oppositeType) continue;
 
           let score = 0;
-          if (other.category === targetItem.category) score += 2;
+          const reasonParts = [];
+
+          if (other.category === targetItem.category) {
+            score += 2;
+            reasonParts.push("Same category");
+          }
+
+          const otherLocWords = new Set(tokenize(other.where || ""));
+          let locOverlap = false;
+          for (const lw of targetLocWords) {
+            if (otherLocWords.has(lw)) {
+              locOverlap = true;
+              break;
+            }
+          }
+          if (locOverlap) {
+            score += 2;
+            reasonParts.push("Similar location");
+          }
 
           const otherWords = new Set(tokenize(other.name + " " + other.description));
-          let overlap = 0;
+          const matchedWords = [];
           for (const w of targetWords) {
-            if (otherWords.has(w)) overlap += 1;
+            if (otherWords.has(w)) matchedWords.push(w);
           }
-          score += overlap * 2;
+          score += matchedWords.length * 2;
+          matchedWords.slice(0, 2).forEach((w) => reasonParts.push(`'${w}'`));
 
-          // Require either keyword overlap or strong same-category signal with at least 1 shared word,
-          // or same specific category like Calculator / ID Card / Keys when few items exist
           const specificCat = ["Water Bottle", "Calculator", "ID Card", "Keys", "Electronics"].includes(targetItem.category);
-          if (overlap >= 1 || (other.category === targetItem.category && specificCat)) {
-            scored.push({ item: other, score, overlap });
+          if (matchedWords.length >= 1 || locOverlap || (other.category === targetItem.category && specificCat)) {
+            scored.push({
+              item: other,
+              score,
+              reason: reasonParts.length > 0 ? reasonParts.join(" + ") : "Related item"
+            });
           }
         }
 
         scored.sort((a, b) => b.score - a.score);
-        return scored.slice(0, 3).map((s) => s.item);
+        return scored.slice(0, 3);
       }
 
       function loadItems() {
@@ -1942,7 +2074,7 @@
         for (const lostItem of activeLost) {
           const matches = findMatchesFor(lostItem, items);
           if (matches.length > 0) {
-            bestPair = { lost: lostItem, found: matches[0] };
+            bestPair = { lost: lostItem, found: matches[0].item, reason: matches[0].reason };
             break;
           }
         }
@@ -1955,13 +2087,25 @@
         matchSpotlight.style.display = "flex";
         matchSpotlight.innerHTML = `
           <div>
-            ✨ <strong>Possible Match Spotted:</strong>
-            Lost <strong>"${escapeHtml(bestPair.lost.name)}"</strong> looks similar to Found <strong>"${escapeHtml(bestPair.found.name)}"</strong>!
+            ✨ <strong>Possible Match:</strong>
+            Lost <strong>"${escapeHtml(bestPair.lost.name)}"</strong> &amp; Found <strong>"${escapeHtml(bestPair.found.name)}"</strong>
+            <span class="mini-tag" style="margin-left:6px; background:rgba(255,255,255,0.85);">${escapeHtml(bestPair.reason)}</span>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" data-open-connect="${escapeHtml(bestPair.found.id)}">
             Inspect Match &amp; Connect
           </button>
         `;
+      }
+
+      function updateClearFiltersButton() {
+        const hasFilters =
+          filterStatus !== "all" ||
+          filterCategory !== "All" ||
+          searchQuery.trim() !== "" ||
+          onlyMatches ||
+          sortOrder !== "newest";
+        clearFiltersBtn.classList.toggle("btn-clear-active", hasFilters);
+        clearFiltersBtn.disabled = !hasFilters;
       }
 
       function getFilteredItems() {
@@ -1983,7 +2127,7 @@
           }
 
           if (q) {
-            const hay = `${item.name} ${item.category} ${item.where} ${item.when} ${item.description} ${item.alias || ""}`.toLowerCase();
+            const hay = `${item.name} ${item.category} ${item.where} ${item.when} ${item.description} ${item.handoverSpot || ""} ${item.alias || ""}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
 
@@ -1991,6 +2135,7 @@
         });
 
         filtered.sort((a, b) => {
+          if (sortOrder === "urgent") return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || b.createdAt - a.createdAt;
           if (sortOrder === "oldest") return a.createdAt - b.createdAt;
           if (sortOrder === "messages") return (b.messages?.length || 0) - (a.messages?.length || 0) || b.createdAt - a.createdAt;
           if (sortOrder === "matches") {
@@ -2006,6 +2151,7 @@
 
       function renderListings() {
         updateCounts();
+        updateClearFiltersButton();
         renderMatchSpotlight();
 
         const filtered = getFilteredItems();
@@ -2019,7 +2165,7 @@
               <p>${
                 isReturnedTab
                   ? "When a lost or found item is marked as returned, it will appear here."
-                  : "Try clearing your search or filters, or post a new lost/found item."
+                  : "Try clicking Clear Filters or post a new lost/found item."
               }</p>
             </div>
           `;
@@ -2032,6 +2178,7 @@
             const matches = isReturned ? [] : findMatchesFor(item, items);
             const msgCount = (item.messages || []).length;
             const emoji = getCategoryEmoji(item.category);
+            const ageLabel = getAgeLabel(item);
 
             const statusBadge = isReturned
               ? `<span class="badge badge-returned">✅ Returned</span>`
@@ -2045,7 +2192,7 @@
                 : `I found this`;
 
             return `
-              <article class="card ${isReturned ? "is-returned" : ""}">
+              <article class="card ${isReturned ? "is-returned" : ""} ${item.urgent && !isReturned ? "is-urgent" : ""}">
                 <div class="card-media">
                   ${
                     item.photo
@@ -2058,23 +2205,33 @@
                   </div>
                   ${
                     matches.length > 0
-                      ? `<button type="button" class="match-chip" data-open-connect="${escapeHtml(item.id)}" title="View suggested match">
-                          ✨ ${matches.length} Possible Match${matches.length > 1 ? "es" : ""}
+                      ? `<button type="button" class="match-chip" data-open-connect="${escapeHtml(item.id)}" title="Why it matches: ${escapeHtml(matches[0].reason)}">
+                          ✨ Match: ${escapeHtml(matches[0].reason)}
                         </button>`
                       : ""
                   }
                 </div>
 
                 <div class="card-body">
+                  <div class="status-pills-row">
+                    <span class="mini-tag">🕒 ${escapeHtml(ageLabel)}</span>
+                    ${item.urgent ? `<span class="mini-tag mini-tag-urgent">⚡ Urgent</span>` : ""}
+                    ${msgCount > 0 && !isReturned ? `<span class="mini-tag mini-tag-claim">💬 Claim pending</span>` : ""}
+                  </div>
                   <h3 class="card-title">${escapeHtml(maskContactInfo(item.name))}</h3>
                   <div class="card-meta">
                     <div class="meta-line">📍 <span>${escapeHtml(maskContactInfo(item.where))}</span></div>
-                    <div class="meta-line">🕒 <span>${escapeHtml(maskContactInfo(item.when))}</span></div>
+                    <div class="meta-line">🗓️ <span>${escapeHtml(maskContactInfo(item.when))}</span></div>
+                    ${
+                      item.handoverSpot
+                        ? `<div class="meta-line">🤝 <span>Safe handover: <strong>${escapeHtml(item.handoverSpot)}</strong></span></div>`
+                        : ""
+                    }
                   </div>
                   <p class="card-desc">${escapeHtml(maskContactInfo(item.description))}</p>
                   <div class="card-poster">
                     <span>Posted by ${escapeHtml(maskContactInfo(item.alias || "Community Member"))}</span>
-                    <span>${msgCount > 0 ? `💬 ${msgCount} msg${msgCount > 1 ? "s" : ""}` : "🔒 Private connect"}</span>
+                    <span>${msgCount > 0 ? `💬 ${msgCount} note${msgCount > 1 ? "s" : ""}` : "🔒 Private connect"}</span>
                   </div>
                 </div>
 
@@ -2161,8 +2318,8 @@
             .map(
               (m) => `
             <div class="live-match-link">
-              <span>${m.type === "found" ? "🟢 Found" : "🔴 Lost"}: ${escapeHtml(m.name)} (${escapeHtml(m.where)})</span>
-              <button type="button" class="btn btn-secondary btn-sm" data-jump-connect="${escapeHtml(m.id)}">View</button>
+              <span>${m.item.type === "found" ? "🟢 Found" : "🔴 Lost"}: ${escapeHtml(m.item.name)} — <em>${escapeHtml(m.reason)}</em></span>
+              <button type="button" class="btn btn-secondary btn-sm" data-jump-connect="${escapeHtml(m.item.id)}">View</button>
             </div>
           `
             )
@@ -2230,11 +2387,17 @@
                   ${item.status === "returned" ? "✅ Returned" : item.type === "lost" ? "🔴 Lost" : "🟢 Found"}
                 </span>
                 <span class="badge badge-cat">${emoji} ${escapeHtml(item.category)}</span>
+                ${item.urgent ? `<span class="mini-tag mini-tag-urgent">⚡ Urgent</span>` : ""}
               </div>
               <h3 style="margin:0 0 4px; font-size:1.05rem;">${escapeHtml(maskContactInfo(item.name))}</h3>
               <div style="font-size:0.84rem; color:var(--text-muted);">
-                📍 ${escapeHtml(maskContactInfo(item.where))} &nbsp;•&nbsp; 🕒 ${escapeHtml(maskContactInfo(item.when))}
+                📍 ${escapeHtml(maskContactInfo(item.where))} &nbsp;•&nbsp; 🗓️ ${escapeHtml(maskContactInfo(item.when))}
               </div>
+              ${
+                item.handoverSpot
+                  ? `<div style="font-size:0.83rem; color:#065f46; font-weight:600; margin-top:3px;">🤝 Suggested Safe Handover: ${escapeHtml(item.handoverSpot)}</div>`
+                  : ""
+              }
               <p style="margin:6px 0 0; font-size:0.86rem; color:var(--text-muted);">${escapeHtml(maskContactInfo(item.description))}</p>
             </div>
           </div>
@@ -2248,8 +2411,8 @@
                 .map(
                   (m) => `
                 <div class="live-match-link">
-                  <span>${escapeHtml(m.name)} — ${escapeHtml(m.where)}</span>
-                  <button type="button" class="btn btn-secondary btn-sm" data-switch-connect="${escapeHtml(m.id)}">Open</button>
+                  <span>${escapeHtml(m.item.name)} <small style="color:var(--match-text);">(${escapeHtml(m.reason)})</small></span>
+                  <button type="button" class="btn btn-secondary btn-sm" data-switch-connect="${escapeHtml(m.item.id)}">Open</button>
                 </div>
               `
                 )
@@ -2265,7 +2428,7 @@
           </div>
 
           <div>
-            <strong style="font-size:0.88rem; display:block; margin-bottom:6px;">In-App Messages (${messages.length})</strong>
+            <strong style="font-size:0.88rem; display:block; margin-bottom:6px;">Claim &amp; Message Timeline (${messages.length})</strong>
             <div class="thread-box" id="threadBox">
               ${
                 messages.length === 0
@@ -2543,6 +2706,8 @@
           when: postWhen.value.trim(),
           description: postDesc.value.trim(),
           secretQuestion: postSecretQuestion.value.trim(),
+          handoverSpot: postHandoverSpot.value,
+          urgent: postUrgent.checked,
           alias: postAlias.value.trim() || "Community Member",
           photo: uploadedPhotoDataUrl,
           createdAt: Date.now(),
@@ -2585,6 +2750,46 @@
       categorySelect.addEventListener("change", () => {
         filterCategory = categorySelect.value;
         renderListings();
+      });
+
+      // Clear / Reset All Filters
+      function clearAllFilters() {
+        filterStatus = "all";
+        filterCategory = "All";
+        searchQuery = "";
+        sortOrder = "newest";
+        onlyMatches = false;
+        searchInput.value = "";
+        clearSearchBtn.classList.remove("visible");
+        categorySelect.value = "All";
+        sortOrderSelect.value = "newest";
+        onlyMatchesCheckbox.checked = false;
+        optionsPopoutMenu.classList.remove("open");
+        toggleOptionsMenuBtn.setAttribute("aria-expanded", "false");
+        setSectionTab("all");
+        showToast("Filters cleared — showing all active listings.");
+      }
+
+      clearFiltersBtn.addEventListener("click", clearAllFilters);
+
+      // Export / Backup JSON
+      exportJsonBtn.addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          count: items.length,
+          items
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `findback-backup-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("💾 Backup JSON downloaded!");
       });
 
       // Small Pop-Out Options Menu (scrolls down smoothly when popped out + Submit button)
